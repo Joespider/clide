@@ -6,7 +6,7 @@ static mut DEBUG_1: bool = false;
 static mut DEBUG_2: bool = false;
 static mut DEBUG_3: bool = false;
 
-const SHELL_VERSION: &str = "0.1.39";
+const SHELL_VERSION: &str = "0.1.40";
 
 fn get_os() -> String
 {
@@ -1107,7 +1107,7 @@ fn translate_tag(input: &str) -> String
 		{
 			the_data_type = after_split(&the_data_type,":");
 			the_data_type = [&the_data_type,":vector"].concat();
-			action = after_split(&action,":");
+//			action = after_split(&action,":");
 		}
 
 		//replacing data type to represent the variable
@@ -1170,7 +1170,8 @@ fn translate_tag(input: &str) -> String
 			{
 				the_return.push_str("var:<");
 				the_return.push_str(&the_data_type);
-				the_return.push_str(">:");
+//				the_return.push_str(">:");
+				the_return.push_str(">");
 			}
 			else
 			{

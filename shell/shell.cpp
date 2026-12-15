@@ -17,7 +17,7 @@
 //Convert std::string to String
 #define String std::string
 
-String Version = "0.1.51";
+String Version = "0.1.52";
 
 //layer 1 debugging
 bool Debug1 = false;
@@ -1041,7 +1041,7 @@ String TranslateTag(String Input)
 		{
 			TheDataType = AfterSplit(TheDataType,':');
 			TheDataType = TheDataType+":vector";
-			Action = AfterSplit(Action,':');
+//			Action = AfterSplit(Action,':');
 		}
 
 		//replacing data type to represent the variable
@@ -1094,7 +1094,8 @@ String TranslateTag(String Input)
 
 			if (EndsWith(TheDataType,":vector"))
 			{
-				TheReturn = Parent+ContentFor+"var:<"+TheDataType+">:"+Action;
+//				TheReturn = Parent+ContentFor+"var:<"+TheDataType+">:"+Action;
+				TheReturn = Parent+ContentFor+"var:<"+TheDataType+">"+Action;
 			}
 			else
 			{

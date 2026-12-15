@@ -12,7 +12,7 @@ import java.io.IOException;
 
 //class name
 public class shell {
-	private static String Version = "0.1.38";
+	private static String Version = "0.1.39";
 
 	//layer 1 debugging
 	private static boolean Debug1 = false;
@@ -1231,7 +1231,7 @@ String Name, String TheDataType, String VectorOrArray, String Action, String The
 			{
 				TheDataType = AfterSplit(TheDataType,":");
 				TheDataType = TheDataType+":vector";
-				Action = AfterSplit(Action,":");
+//				Action = AfterSplit(Action,":");
 			}
 
 			//replacing data type to represent the variable
@@ -1304,7 +1304,8 @@ String Name, String TheDataType, String VectorOrArray, String Action, String The
 				{
 					TheReturn.append("var:<");
 					TheReturn.append(TheDataType);
-					TheReturn.append(">:");
+//					TheReturn.append(">:");
+					TheReturn.append(">");
 				}
 				else
 				{

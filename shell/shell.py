@@ -2,7 +2,7 @@ import os
 import sys
 import platform
 
-Version = "0.1.36"
+Version = "0.1.37"
 
 Debug1 = False
 Debug2 = False
@@ -559,7 +559,7 @@ def TranslateTag(Input):
 		if StartsWith(TheDataType,"v:"):
 			TheDataType = AfterSplit(TheDataType,":")
 			TheDataType = TheDataType+":vector"
-			Action = AfterSplit(Action,":")
+#			Action = AfterSplit(Action,":")
 
 		#replacing data type to represent the variable
 		if StartsWith(Action,":"):
@@ -592,7 +592,8 @@ def TranslateTag(Input):
 			TheReturn = Parent+ContentFor+"var:("+TheDataType+")"+Action+"= "+Value
 		else:
 			if EndsWith(TheDataType,":vector"):
-				TheReturn = Parent+ContentFor+"var:<"+TheDataType+">:"+Action
+#				TheReturn = Parent+ContentFor+"var:<"+TheDataType+">:"+Action
+				TheReturn = Parent+ContentFor+"var:<"+TheDataType+">"+Action
 			else:
 #				TheReturn = Parent+ContentFor+Nest+"var:("+TheDataType+")"+Action
 				TheReturn = Parent+ContentFor+"var:("+TheDataType+")"+Action
@@ -636,7 +637,6 @@ def TranslateTag(Input):
 					VectorOrArray = "vector:"
 				else:
 					VectorOrArray = "array:"
-
 		if TheDataType != "":
 			if EndsWith(TheDataType,"]"):
 				VectorOrArray = "array:"
