@@ -17,7 +17,7 @@
 //Convert std::string to String
 #define String std::string
 
-String Version = "0.1.52";
+String Version = "0.1.53";
 
 //layer 1 debugging
 bool Debug1 = false;
@@ -3249,12 +3249,12 @@ String Statements(String Tabs, String TheKindType, String Content)
 		Name = AfterSplit(Name,'<');
 */
 
-		if (StartsWith(Name,":"))
+//		if (StartsWith(Name,":"))
+		if (IsIn(Name,":"))
 		{
-			Name = AfterSplit(Name,':');
+//			Name = AfterSplit(Name,':');
 			TheValue = AfterSplit(Name,':');
 			Name = BeforeSplit(Name,':');
-
 			Complete = VectAndArray(Name, VarType, VorA, "statement",GenCode("",TranslateTag("stmt:"+TheValue)))+StatementContent;
 		}
 		else

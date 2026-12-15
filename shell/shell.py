@@ -2,7 +2,7 @@ import os
 import sys
 import platform
 
-Version = "0.1.37"
+Version = "0.1.38"
 
 Debug1 = False
 Debug2 = False
@@ -1861,8 +1861,9 @@ def Statements(Tabs, TheKindType, Content):
 		#name of array
 		Name = AfterSplit(TheKindType,">")
 
-		if StartsWith(Name,":"):
-			Name = AfterSplit(Name,":")
+#		if StartsWith(Name,":"):
+		if IsIn(Name,":"):
+#			Name = AfterSplit(Name,":")
 			TheValue = AfterSplit(Name,":")
 			Name = BeforeSplit(Name,":")
 			Complete = VectAndArray(Name, VarType, VorA, "statement",GenCode("",TranslateTag("stmt:"+TheValue)))+StatementContent

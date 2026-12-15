@@ -12,7 +12,7 @@ import java.io.IOException;
 
 //class name
 public class shell {
-	private static String Version = "0.1.39";
+	private static String Version = "0.1.40";
 
 	//layer 1 debugging
 	private static boolean Debug1 = false;
@@ -3637,9 +3637,10 @@ String Name, String TheDataType, String VectorOrArray, String Action, String The
 			Name = AfterSplit(Name,"<");
 */
 
-        	        if (StartsWith(Name,":"))
+//        	        if (StartsWith(Name,":"))
+        	        if (IsIn(Name,":"))
 	                {
-				Name = AfterSplit(Name,":");
+//				Name = AfterSplit(Name,":");
 				TheValue = AfterSplit(Name,":");
 				Name = BeforeSplit(Name,":");
 				Complete.append(VectAndArray(Name, VarType, VorA, "statement",GenCode("",TranslateTag("stmt:"+TheValue))));

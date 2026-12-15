@@ -9,7 +9,7 @@ import (
 	"strings"
 	)
 
-var Version string = "0.1.40"
+var Version string = "0.1.41"
 var Debug1 bool = false
 var Debug2 bool = false
 var Debug3 bool = false
@@ -2439,8 +2439,9 @@ func Statements(Tabs string, TheKindType string, Content string) string {
 
 		TheName = VorA
 
-		if StartsWith(Name,":") {
-			Name = AfterSplit(Name,":")
+//		if StartsWith(Name,":") {
+		if IsIn(Name,":") {
+//			Name = AfterSplit(Name,":")
 			TheValue = AfterSplit(Name,":")
 			Name = BeforeSplit(Name,":")
 			Complete = VectAndArray(Name, VarType, VorA, "statement",GenCode("",TranslateTag("stmt:"+TheValue)))+StatementContent

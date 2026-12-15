@@ -6,7 +6,7 @@ static mut DEBUG_1: bool = false;
 static mut DEBUG_2: bool = false;
 static mut DEBUG_3: bool = false;
 
-const SHELL_VERSION: &str = "0.1.40";
+const SHELL_VERSION: &str = "0.1.41";
 
 fn get_os() -> String
 {
@@ -3701,10 +3701,12 @@ fn gen_statements(the_tabs: &str, the_kind_type: &str, the_content: &str) -> Str
 		//name of array
 		name = after_split(&new_kind,">");
 
-		if starts_with(&name,":")
+//		if starts_with(&name,":")
+		if is_in(&name,":")
 		{
-			let the_value = after_split(&after_split(&name,":"),":");
-			name = before_split(&after_split(&name,":"),":");
+//			let the_value = after_split(&after_split(&name,":"),":");
+			let the_value = after_split(&name,":");
+			name = before_split(&name,":");
 			let new_value = ["stmt:",&the_value].concat();
 			the_complete.push_str(&gen_vect_and_array(&name, &var_type, &v_or_a, "statement",&gen_code("",&translate_tag(&new_value))));
 			the_complete.push_str(&statement_content);
