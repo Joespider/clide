@@ -2,7 +2,7 @@ import os
 import sys
 import platform
 
-Version = "0.1.38"
+Version = "0.1.39"
 
 Debug1 = False
 Debug2 = False
@@ -599,6 +599,8 @@ def TranslateTag(Input):
 			elif EndsWith(TheDataType,":vector") or EndsWith(TheDataType,":array"):
 				Value = AfterSplit(Value,":")
 				TheReturn = Parent+ContentFor+"stmt:<"+TheDataType+">"+Action+":"+Value
+			else:
+				TheReturn = Parent+ContentFor+"var:("+TheDataType+")"+Action+"= "+Value
 		else:
 			if EndsWith(TheDataType,":vector"):
 #				TheReturn = Parent+ContentFor+"var:<"+TheDataType+">:"+Action

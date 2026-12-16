@@ -9,7 +9,7 @@ import (
 	"strings"
 	)
 
-var Version string = "0.1.42"
+var Version string = "0.1.43"
 var Debug1 bool = false
 var Debug2 bool = false
 var Debug3 bool = false
@@ -781,6 +781,8 @@ func TranslateTag(Input string) string {
 			} else if EndsWith(TheDataType,":vector") || EndsWith(TheDataType,":array") {
 				Value = AfterSplit(Value,":")
 				TheReturn = Parent+ContentFor+"stmt:<"+TheDataType+">"+Action+":"+Value
+			} else {
+				TheReturn = Parent+ContentFor+"var:("+TheDataType+")"+Action+"= "+Value
 			}
 		} else {
 			if EndsWith(TheDataType,":vector") {

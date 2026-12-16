@@ -17,7 +17,7 @@
 //Convert std::string to String
 #define String std::string
 
-String Version = "0.1.54";
+String Version = "0.1.55";
 
 //layer 1 debugging
 bool Debug1 = false;
@@ -1108,6 +1108,10 @@ String TranslateTag(String Input)
 			{
 				Value = AfterSplit(Value,':');
 				TheReturn = Parent+ContentFor+"stmt:<"+TheDataType+">"+Action+":"+Value;
+			}
+			else
+			{
+				TheReturn = Parent+ContentFor+"var:("+TheDataType+")"+Action+"= "+Value;
 			}
 		}
 		else
