@@ -596,7 +596,7 @@ def TranslateTag(Input):
 
 			if StartsWith(Value,"vector:") or StartsWith(Value,"array:"):
 				TheReturn = Parent+ContentFor+"var:("+TheDataType+")"+Action+"= "+Value
-			elif EndsWith(TheDataType,":vector") or EndssWith(TheDataType,":array"):
+			elif EndsWith(TheDataType,":vector") or EndsWith(TheDataType,":array"):
 				Value = AfterSplit(Value,":")
 				TheReturn = Parent+ContentFor+"stmt:<"+TheDataType+">"+Action+":"+Value
 		else:
