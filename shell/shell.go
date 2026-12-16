@@ -9,7 +9,7 @@ import (
 	"strings"
 	)
 
-var Version string = "0.1.41"
+var Version string = "0.1.42"
 var Debug1 bool = false
 var Debug2 bool = false
 var Debug3 bool = false
@@ -72,13 +72,13 @@ func help(Type string) {
 		Example("while:true >if:[IsString]:drink==true >>if:drink==\"coke\" >>else nl >else-if:[IsInt]:drink==false nl >else >>if: >>nl >>else nl")
 		Example("while:Food!=\"\" o->if:[IsDrink]:drink==true +-(Type):\"Drink\" +-el +->>while:[IsNotEmpty]:Food o-[Drink]:Food o-el o->>>if:mood!=\"happy\" +-[print]:\"I am \"+mood +-el +->>>>do-while:mood==\"unhappy\" o-[ChearUp]:mood o-el o-[print]:\"I am \"+mood o-el <<<<-+-[print]:\"I am \"+mood+\" now\" <<<<-+-el o->else-if:[IsDrink]:drink==true +-()Type=\"Drink\" +-el +->>while:[IsNotEmpty]:Food o-[Drink]:Food o-el o->>>if:mood!=\"happy\" +-[print]:\"I am \"+mood +-el +->>>>do-while:mood==\"unhappy\" o-[ChearUp]:mood o-el o-[print]:\"I am \"+mood o-el <<<<-+-[print]:\"I am \"+mood+\" now\" <<<<-+-el o->else +-(Type):\"Not Food or Drink\" +-el")
 	} else if Type == "logic" {
-		fmt.Println("<logic>:<condition>");
-		fmt.Println("");
-		fmt.Println("{logic}");
-		fmt.Println("if:");
-		fmt.Println("else-if:");
-		fmt.Println("else");
-		fmt.Println("");
+		fmt.Println("<logic>:<condition>")
+		fmt.Println("")
+		fmt.Println("{logic}")
+		fmt.Println("if:")
+		fmt.Println("else-if:")
+		fmt.Println("else")
+		fmt.Println("")
 		fmt.Println("{EXAMPLE}")
 		fmt.Println("")
 		Example("if:Type==\"String\"")
@@ -202,10 +202,10 @@ func QuoteCount(Input string) int {
 
 	for i := 0; i < len(Input); i++ {
 		if Input[i] == '"' {
-			count++;
+			count++
 		}
 	}
-	return count;
+	return count
 }
 
 func BeforeSplit(Str string, splitAt string) string {
@@ -426,7 +426,7 @@ func AlgoTags(Algo string) string {
 
 func CharTranslateFrom(Message string) string {
 	if IsIn(Message,"==") {
-		Message = replaceAll(Message, "==","(-eq)");
+		Message = replaceAll(Message, "==","(-eq)")
 	}
 
 	if IsIn(Message,"<=") {
@@ -496,7 +496,7 @@ func TranslateTag(Input string) string {
 
 	//layer 1 debugging
 	if Debug1 {
-		fmt.Println(TagName+"[Input]:> "+Input);
+		fmt.Println(TagName+"[Input]:> "+Input)
 	}
 
 	var TheReturn string = ""
@@ -512,7 +512,7 @@ func TranslateTag(Input string) string {
 	//content for parent loops/logic
 	if StartsWith(Action, "<-") {
 		Action = AfterSplit(Action,"-")
-		Parent = "parent-";
+		Parent = "parent-"
 	//content for future parent loops/logic
 	} else if StartsWith(Action, "<<") {
 		Action = AfterSplit(Action,"<")
@@ -737,7 +737,9 @@ func TranslateTag(Input string) string {
 		//replacing data type to represent the variable
 		if StartsWith(Action,":") {
 			Action = TheDataType+Action
-			TheDataType = ""
+			if !IsIn(TheDataType,"vector") {
+				TheDataType = ""
+			}
 		}
 
 		if IsIn(Action,":") {
@@ -746,6 +748,10 @@ func TranslateTag(Input string) string {
 		}
 
 		if Value != "" {
+			if StartsWith(Value,"vector:") || StartsWith(Value,"array:") {
+				Value = AfterSplit(Value,":")
+			}
+
 			//fix unknown values to statements
 			if !StartsWith(Value,"stmt:") && !StartsWith(Value,"[") {
 				Value = "stmt:"+Value
@@ -770,7 +776,12 @@ func TranslateTag(Input string) string {
 				Value = "stmt:"+Value
 			}
 
-			TheReturn = Parent+ContentFor+"var:("+TheDataType+")"+Action+"= "+Value
+			if StartsWith(Value,"vector:") || StartsWith(Value,"array:") {
+				TheReturn = Parent+ContentFor+"var:("+TheDataType+")"+Action+"= "+Value
+			} else if EndsWith(TheDataType,":vector") || EndsWith(TheDataType,":array") {
+				Value = AfterSplit(Value,":")
+				TheReturn = Parent+ContentFor+"stmt:<"+TheDataType+">"+Action+":"+Value
+			}
 		} else {
 			if EndsWith(TheDataType,":vector") {
 //				TheReturn = Parent+ContentFor+"var:<"+TheDataType+">:"+Action
@@ -1118,8 +1129,8 @@ func Struct(TheName string, Content string) string {
 
 	//layer 1 debugging
 	if Debug1 {
-		fmt.Println(TagName+"[Tag]:> "+TheName);
-		fmt.Println(TagName+"[Content]:> "+Content);
+		fmt.Println(TagName+"[Tag]:> "+TheName)
+		fmt.Println(TagName+"[Content]:> "+Content)
 	}
 
 	for StartsWith(Content, "struct-var") || StartsWith(Content, "struct-stmt") || StartsWith(Content, "var") || StartsWith(Content, "stmt") {
@@ -1222,7 +1233,7 @@ func Class(TheName string, Content string) string {
 				Item = Content
 				Content = ""
 			}
-			ConstContent = ConstContent+" "+Item;
+			ConstContent = ConstContent+" "+Item
 		}
 	}
 
@@ -1238,14 +1249,14 @@ func Class(TheName string, Content string) string {
 		var lp int = 0
 		var end int = len(cmds)
 		for lp != end {
-			Content = cmds[lp];
+			Content = cmds[lp]
 			Content = ReplaceTag(Content, "class-",false)
 
 			if StartsWith(Content,"method:()"+TheName+" ") {
 				Content = AfterSplit(Content," ")
 				Content = "method:({})"+TheName+" "+Content
 			} else if Content == "method:()"+TheName {
-				Content = "method:({})"+TheName;
+				Content = "method:({})"+TheName
 			}
 
 			if StartsWith(Content, "method:") {
@@ -1312,10 +1323,10 @@ func Class(TheName string, Content string) string {
 
 	//layer 2 debugging
 	if Debug2 {
-		fmt.Println(TagName+"[return]:>>");
-		fmt.Println(TagName+"\t{");
-		fmt.Println(Complete);
-		fmt.Println(TagName+"\t}");
+		fmt.Println(TagName+"[return]:>>")
+		fmt.Println(TagName+"\t{")
+		fmt.Println(Complete)
+		fmt.Println(TagName+"\t}")
 	}
 
 	return Complete
@@ -1333,7 +1344,7 @@ func Method(Tabs string, Name string, Content string) string {
 	var Complete string = ""
 	Name = AfterSplit(Name,":")
 	var TheName string = ""
-	var OldType string = "";
+	var OldType string = ""
 	var Type string = ""
 	var Params string = ""
 	var MethodContent string = ""
@@ -1409,7 +1420,7 @@ func Method(Tabs string, Name string, Content string) string {
 					var OldTag string = BeforeSplit(Content,")")
 					var OldValue string = AfterSplit(Content,")")
 					Content = OldTag+Type+")"+OldValue
-					AssignDefault = true;
+					AssignDefault = true
 				} else if StartsWith(Content,"method-var:("+OldType+")"+ReturnVar+"=") || StartsWith(Content,"method-var:("+Type+")"+ReturnVar+"=") || StartsWith(Content,"method-var:("+ProcessType+")"+ReturnVar+"=") {
 					AssignDefault = true
 				}
@@ -1857,7 +1868,7 @@ func Loop(Tabs string, TheKindType string, Content string) string {
 					for pLp != pEnd {
 						if pLp == 0 || StartsWith(parent[pLp],"<-") || StartsWith(parent[pLp],"<<") {
 							if OtherContent == "" {
-								OtherContent = parent[pLp];
+								OtherContent = parent[pLp]
 							} else {
 								OtherContent = OtherContent + " " + TranslateTag(parent[pLp])
 							}

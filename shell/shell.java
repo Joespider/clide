@@ -12,7 +12,7 @@ import java.io.IOException;
 
 //class name
 public class shell {
-	private static String Version = "0.1.40";
+	private static String Version = "0.1.41";
 
 	//layer 1 debugging
 	private static boolean Debug1 = false;
@@ -1238,7 +1238,10 @@ String Name, String TheDataType, String VectorOrArray, String Action, String The
 			if (StartsWith(Action,":"))
 			{
 				Action = TheDataType+Action;
-				TheDataType = "" ;
+				if (!IsIn(TheDataType,"vector"))
+				{
+					TheDataType = "";
+				}
 			}
 
 			if (IsIn(Action,":"))
@@ -1249,6 +1252,11 @@ String Name, String TheDataType, String VectorOrArray, String Action, String The
 
 			if (!(Value.equals("")))
 			{
+				if (StartsWith(Value,"vector:") || StartsWith(Value,"array:"))
+				{
+					Value = AfterSplit(Value,":");
+				}
+
 				if ((!StartsWith(Value,"stmt:")) && (!StartsWith(Value,"[")))
 				{
 					Value = "stmt:"+Value;
@@ -1272,27 +1280,47 @@ String Name, String TheDataType, String VectorOrArray, String Action, String The
 				}
 				//translate value, if needed
 				Value = TranslateTag(Value);
-//				Value = GenCode("",Value);
-				TheReturn.append(Parent);
-				TheReturn.append(ContentFor);
-				TheReturn.append(Nest.toString());
-				TheReturn.append("var:(");
-				TheReturn.append(TheDataType);
-				TheReturn.append(")");
-				TheReturn.append(Action);
-				TheReturn.append("= ");
-/*
+
 				if (StartsWith(Value,"\""))
 				{
-					TheReturn.append("stmt:");
+					Value = "stmt:"+Value;
+				}
+
+				if (StartsWith(Value,"vector:") || StartsWith(Value,"array:"))
+				{
+					TheReturn.append(Parent);
+					TheReturn.append(ContentFor);
+					TheReturn.append("var:(");
+					TheReturn.append(TheDataType);
+					TheReturn.append(")");
+					TheReturn.append(Action);
+					TheReturn.append("= ");
+					TheReturn.append(Value);
+				}
+				else if (EndsWith(TheDataType,":vector") || EndsWith(TheDataType,":array"))
+				{
+					Value = AfterSplit(Value,":");
+					TheReturn.append(Parent);
+					TheReturn.append(ContentFor);
+					TheReturn.append("stmt:<");
+					TheReturn.append(TheDataType);
+					TheReturn.append(">");
+					TheReturn.append(Action);
+					TheReturn.append(":");
 					TheReturn.append(Value);
 				}
 				else
 				{
+					TheReturn.append(Parent);
+					TheReturn.append(ContentFor);
+					TheReturn.append(Nest.toString());
+					TheReturn.append("var:(");
+					TheReturn.append(TheDataType);
+					TheReturn.append(")");
+					TheReturn.append(Action);
+					TheReturn.append("= ");
 					TheReturn.append(Value);
 				}
-*/
-				TheReturn.append(Value);
 
 			}
 			else

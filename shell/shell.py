@@ -375,7 +375,6 @@ def CharTranslateTo(Message):
 	return Message
 
 def TranslateTag(Input):
-
 	TagName = "translate"
 	#layer 1 debugging
 	if Debug1:
@@ -564,13 +563,17 @@ def TranslateTag(Input):
 		#replacing data type to represent the variable
 		if StartsWith(Action,":"):
 			Action = TheDataType+Action
-			TheDataType = ""
+			if not IsIn(TheDataType,"vector"):
+				TheDataType = ""
 
 		if IsIn(Action,":"):
 			Value = AfterSplit(Action,":")
 			Action = BeforeSplit(Action,":")
 
 		if Value != "":
+			if StartsWith(Value,"vector:") or StartsWith(Value,"array:"):
+				Value = AfterSplit(Value,":")
+
 			if not StartsWith(Value,"stmt:") and not StartsWith(Value,"["):
 				Value = "stmt:"+Value
 
@@ -585,11 +588,17 @@ def TranslateTag(Input):
 
 			#translate value, if needed
 			Value = TranslateTag(Value)
+
 #			Value = GenCode("",Value)
 #			TheReturn = Parent+ContentFor+Nest+"var:("+TheDataType+")"+Action+"= "+Value
 			if StartsWith(Value,"\""):
 				Value = "stmt:"+Value
-			TheReturn = Parent+ContentFor+"var:("+TheDataType+")"+Action+"= "+Value
+
+			if StartsWith(Value,"vector:") or StartsWith(Value,"array:"):
+				TheReturn = Parent+ContentFor+"var:("+TheDataType+")"+Action+"= "+Value
+			elif EndsWith(TheDataType,":vector") or EndssWith(TheDataType,":array"):
+				Value = AfterSplit(Value,":")
+				TheReturn = Parent+ContentFor+"stmt:<"+TheDataType+">"+Action+":"+Value
 		else:
 			if EndsWith(TheDataType,":vector"):
 #				TheReturn = Parent+ContentFor+"var:<"+TheDataType+">:"+Action

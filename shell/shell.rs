@@ -6,7 +6,7 @@ static mut DEBUG_1: bool = false;
 static mut DEBUG_2: bool = false;
 static mut DEBUG_3: bool = false;
 
-const SHELL_VERSION: &str = "0.1.41";
+const SHELL_VERSION: &str = "0.1.42";
 
 fn get_os() -> String
 {
@@ -1114,7 +1114,10 @@ fn translate_tag(input: &str) -> String
 		if starts_with(&action,":")
 		{
 			action = ["",&the_data_type,&action].concat();
-			the_data_type = "".to_string();
+			if !is_in(&the_data_type,"vector")
+			{
+				the_data_type = "".to_string();
+			}
 		}
 
 		if is_in(&action,":")
@@ -1125,6 +1128,11 @@ fn translate_tag(input: &str) -> String
 
 		if value.to_string() != ""
 		{
+			if starts_with(&value,"vector:") || starts_with(&value,"array:")
+			{
+				value = after_split(&value,":");
+			}
+
 			if !starts_with(&value,"stmt:") && !starts_with(&value,"[")
 			{
 				value = ["stmt:",&value].concat();
@@ -1149,18 +1157,47 @@ fn translate_tag(input: &str) -> String
 
 			//translate value, if needed
 			value = translate_tag(&value);
-			the_return.push_str(&parent);
-			the_return.push_str(&content_for);
-			the_return.push_str("var:(");
-			the_return.push_str(&the_data_type);
-			the_return.push_str(")");
-			the_return.push_str(&action);
-			the_return.push_str("= ");
+
 			if starts_with(&value,"\"")
 			{
-				the_return.push_str("stmt:");
+				value = ["stmt:",&value].concat();
 			}
-			the_return.push_str(&value);
+
+			if starts_with(&value,"vector:") || starts_with(&value,"array:")
+			{
+				the_return.push_str(&parent);
+				the_return.push_str(&content_for);
+				the_return.push_str("var:(");
+				the_return.push_str(&the_data_type);
+				the_return.push_str(")");
+				the_return.push_str(&action);
+				the_return.push_str("= ");
+				the_return.push_str(&value);
+			}
+			else if ends_with(&the_data_type,":vector") || ends_with(&the_data_type,":array")
+			{
+				value = after_split(&value,":");
+				the_return.push_str(&parent);
+				the_return.push_str(&content_for);
+				the_return.push_str("stmt:<");
+				the_return.push_str(&the_data_type);
+				the_return.push_str(">");
+				the_return.push_str(&action);
+				the_return.push_str(":");
+				the_return.push_str(&value);
+			}
+			else
+			{
+				the_return.push_str(&parent);
+				the_return.push_str(&content_for);
+				the_return.push_str(&the_nest.to_string());
+				the_return.push_str("var:(");
+				the_return.push_str(&the_data_type);
+				the_return.push_str(")");
+				the_return.push_str(&action);
+				the_return.push_str("= ");
+				the_return.push_str(&value);
+			}
 		}
 		else
 		{

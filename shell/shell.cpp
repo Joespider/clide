@@ -17,7 +17,7 @@
 //Convert std::string to String
 #define String std::string
 
-String Version = "0.1.53";
+String Version = "0.1.54";
 
 //layer 1 debugging
 bool Debug1 = false;
@@ -1048,7 +1048,10 @@ String TranslateTag(String Input)
 		if (StartsWith(Action,":"))
 		{
 			Action = TheDataType+Action;
-			TheDataType = "";
+			if (!IsIn(TheDataType,"vector"))
+			{
+				TheDataType = "";
+			}
 		}
 
 		if (IsIn(Action,":"))
@@ -1059,6 +1062,11 @@ String TranslateTag(String Input)
 
 		if (Value != "")
 		{
+			if (StartsWith(Value,"vector:") || StartsWith(Value,"array:"))
+			{
+				Value = AfterSplit(Value,':');
+			}
+
 			//fix unknown values to statements
 			if ((!StartsWith(Value,"stmt:")) && (!StartsWith(Value,"[")))
 			{
@@ -1087,7 +1095,20 @@ String TranslateTag(String Input)
 //			Value = GenCode("",Value);
 //			TheReturn = Parent+ContentFor+Nest+"var:("+TheDataType+")"+Action+"= "+Value;
 
-			TheReturn = Parent+ContentFor+"var:("+TheDataType+")"+Action+"= "+Value;
+			if (StartsWith(Value,"\""))
+			{
+				Value = "stmt:"+Value;
+			}
+
+			if ((StartsWith(Value,"vector:")) || (StartsWith(Value,"array:")))
+			{
+				TheReturn = Parent+ContentFor+"var:("+TheDataType+")"+Action+"= "+Value;
+			}
+			else if ((EndsWith(TheDataType,":vector")) || (EndsWith(TheDataType,":array")))
+			{
+				Value = AfterSplit(Value,':');
+				TheReturn = Parent+ContentFor+"stmt:<"+TheDataType+">"+Action+":"+Value;
+			}
 		}
 		else
 		{
