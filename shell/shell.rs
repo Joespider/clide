@@ -95,6 +95,7 @@ fn the_help(the_type: &str)
 		example("(Type):\"Not Food or Drink\" el");
 		example("(std::string)name:\"\" el (int)point:0 el (std::string)james=\"James\" el (int)help el (help):0 el");
 		example("(auto)drink:[Pop]:\"\" el");
+		example("(v:string)messages:\"This is it\",\"and another one\" el");
 	}
 	else if new_the_type == "stmt"
 	{
@@ -102,6 +103,8 @@ fn the_help(the_type: &str)
 		println!("{}:endline\t\tPlace the \";\" at the end of the statement",new_the_type);
 		println!("{}:newline\t\tPlace and empty line",new_the_type);
 		println!("{}:method-<name>\tcall a method and the name of the method",new_the_type);
+		example("(v:messages):\"here is another\" el");
+		example("(v:messages[0]):\"here is another\" el");
 	}
 	else
 	{
@@ -458,6 +461,19 @@ fn gen_vect_and_array(name: &str, the_data_type: &str, new_vector_or_array: &str
 				the_return.push_str(".push(");
 				the_return.push_str(the_value);
 				the_return.push_str(")");
+			}
+			else
+			{
+				if the_value != ""
+				{
+					the_return.push_str(&new_name);
+					the_return.push_str(" = ");
+					the_return.push_str(&the_value);
+				}
+				else
+				{
+					the_return.push_str(&new_name);
+				}
 			}
 		}
 	}
@@ -1103,11 +1119,16 @@ fn translate_tag(input: &str) -> String
 		the_data_type = after_split(&the_data_type,"(");
 		action = after_split(&action,")");
 
+		if starts_with(&the_data_type,"a:")
+		{
+			the_data_type = after_split(&the_data_type,":");
+			the_data_type = [&the_data_type,":array"].concat();
+		}
+
 		if starts_with(&the_data_type,"v:")
 		{
 			the_data_type = after_split(&the_data_type,":");
 			the_data_type = [&the_data_type,":vector"].concat();
-//			action = after_split(&action,":");
 		}
 
 		//replacing data type to represent the variable
@@ -1126,7 +1147,7 @@ fn translate_tag(input: &str) -> String
 			action = before_split(&action,":");
 		}
 
-		if value.to_string() != ""
+		if action.to_string() != "" && value.to_string() != ""
 		{
 			if starts_with(&value,"vector:") || starts_with(&value,"array:")
 			{
@@ -1179,7 +1200,14 @@ fn translate_tag(input: &str) -> String
 				value = after_split(&value,":");
 				the_return.push_str(&parent);
 				the_return.push_str(&content_for);
-				the_return.push_str("stmt:<");
+				if the_data_type == [&action,":vector"].concat()
+				{
+					the_return.push_str("stmt:<");
+				}
+				else
+				{
+					the_return.push_str("var:<");
+				}
 				the_return.push_str(&the_data_type);
 				the_return.push_str(">");
 				the_return.push_str(&action);
@@ -1197,6 +1225,21 @@ fn translate_tag(input: &str) -> String
 				the_return.push_str(&action);
 				the_return.push_str("= ");
 				the_return.push_str(&value);
+			}
+		}
+		else if action.to_string() == ""
+		{
+			if ends_with(&the_data_type,":vector")
+			{
+				action = the_data_type.to_string();
+				action = before_split(&action,":");
+				the_return.push_str(&parent);
+				the_return.push_str(&content_for);
+				the_return.push_str(&the_nest.to_string());
+				the_return.push_str("stmt:<");
+				the_return.push_str(&the_data_type);
+				the_return.push_str(">");
+				the_return.push_str(&action);
 			}
 		}
 		else
@@ -3753,6 +3796,12 @@ fn gen_statements(the_tabs: &str, the_kind_type: &str, the_content: &str) -> Str
 			the_complete.push_str(&gen_vect_and_array(&the_name, &var_type, &v_or_a, "statement",""));
 			the_complete.push_str(&statement_content);
 		}
+/*
+		TheKindType = "";
+		TheName = "";
+		Name = "";
+		VarType = "";
+*/
 	}
 	else if the_name == "method"
 	{
@@ -3931,6 +3980,7 @@ fn gen_variables(the_tabs: &str, the_kind_type: &str, the_content: &str) -> Stri
 
 		//name of array
 		the_name = after_split(&new_kind,">");
+
 		if starts_with(&the_name,":")
 		{
 			the_name = after_split(&the_name,":");

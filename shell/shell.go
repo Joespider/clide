@@ -9,7 +9,7 @@ import (
 	"strings"
 	)
 
-var Version string = "0.1.43"
+var Version string = "0.1.45"
 var Debug1 bool = false
 var Debug2 bool = false
 var Debug3 bool = false
@@ -92,6 +92,8 @@ func help(Type string) {
 		Example("(Type):\"Not Food or Drink\" el")
 		Example("(std::string)name:\"\" el (int)point:0 el (std::string)james=\"James\" el (int)help el (help):0 el")
 		Example("(auto)drink:[Pop]:\"\" el")
+		Example("(v:string)messages:\"This is it\",\"and another one\" el")
+		Example("(v:messages):\"here is another\" el")
 	} else if Type == "stmt" {
 		fmt.Println(Type+":<type>")
 		fmt.Println(Type+":method\t\tcall a method")
@@ -297,13 +299,20 @@ func VectAndArray(Name string, TheDataType string, VectorOrArray string, Action 
 	if VectorOrArray == "vector" {
 		if Action == "variable" {
 			if TheValue != "" {
-				TheReturn = Name+" "+"[]"+TheDataType+" = "+TheValue
+//				TheReturn = Name+" "+"[]"+TheDataType+" = "+TheValue
+				TheReturn = Name+" := "+"[]"+TheDataType+"{"+TheValue+"}"
 			} else {
 				TheReturn = Name+" "+"[]"+TheDataType
 			}
 		} else {
 			if !IsIn(Name,"[") && !IsIn(Name,"]") {
 				TheReturn = Name+" = append("+Name+","+TheValue+")"
+			} else {
+				if TheValue != "" {
+					TheReturn = Name+" = "+TheValue
+				} else {
+					TheReturn = Name
+				}
 			}
 		}
 	} else if VectorOrArray == "array" {
@@ -728,10 +737,12 @@ func TranslateTag(Input string) string {
 		TheDataType = AfterSplit(TheDataType,"(")
 		Action = AfterSplit(Action,")")
 
-		if StartsWith(TheDataType,"v:") {
+		if StartsWith(TheDataType,"a:") {
+			TheDataType = AfterSplit(TheDataType,":")
+			TheDataType = TheDataType+":array"
+		} else if StartsWith(TheDataType,"v:") {
 			TheDataType = AfterSplit(TheDataType,":")
 			TheDataType = TheDataType+":vector"
-//			Action = AfterSplit(Action,":")
 		}
 
 		//replacing data type to represent the variable
@@ -747,7 +758,7 @@ func TranslateTag(Input string) string {
 			Action = BeforeSplit(Action,":")
 		}
 
-		if Value != "" {
+		if Action != ""  && Value != "" {
 			if StartsWith(Value,"vector:") || StartsWith(Value,"array:") {
 				Value = AfterSplit(Value,":")
 			}
@@ -780,9 +791,19 @@ func TranslateTag(Input string) string {
 				TheReturn = Parent+ContentFor+"var:("+TheDataType+")"+Action+"= "+Value
 			} else if EndsWith(TheDataType,":vector") || EndsWith(TheDataType,":array") {
 				Value = AfterSplit(Value,":")
-				TheReturn = Parent+ContentFor+"stmt:<"+TheDataType+">"+Action+":"+Value
+				if TheDataType == Action+":vector" {
+					TheReturn = Parent+ContentFor+"stmt:<"+TheDataType+">"+Action+":"+Value
+				} else {
+					TheReturn = Parent+ContentFor+"var:<"+TheDataType+">"+Action+":"+Value
+				}
 			} else {
 				TheReturn = Parent+ContentFor+"var:("+TheDataType+")"+Action+"= "+Value
+			}
+		} else if Action == "" {
+			if EndsWith(TheDataType,":vector") {
+				Action = TheDataType
+				Action = BeforeSplit(Action,":")
+				TheReturn = Parent+ContentFor+"stmt:<"+TheDataType+">"+Action
 			}
 		} else {
 			if EndsWith(TheDataType,":vector") {

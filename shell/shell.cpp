@@ -17,7 +17,7 @@
 //Convert std::string to String
 #define String std::string
 
-String Version = "0.1.56";
+String Version = "0.1.57";
 
 //layer 1 debugging
 bool Debug1 = false;
@@ -177,6 +177,7 @@ void Help(String Type)
 		Example("(Type):\"Not Food or Drink\" el");
 		Example("(std::string)name:\"\" el (int)point:0 el (std::string)james=\"James\" el (int)help el (help):0 el");
 		Example("(auto)drink:[Pop]:\"\" el");
+		Example("(v:string)messages:\"This is it\",\"and another one\" el");
 	}
 	else if (Type == "stmt")
 	{
@@ -185,6 +186,8 @@ void Help(String Type)
 		print(Type+":endline\t\tPlace the \";\" at the end of the statement");
 		print(Type+":newline\t\tPlace and empty line");
 		print(Type+":method-<name>\tcall a method and the name of the method");
+		Example("(v:messages):\"here is another\" el");
+		Example("(v:messages[0]):\"here is another\" el");
 	}
 	else
 	{
@@ -491,7 +494,7 @@ void banner()
 
 String VectAndArray(String Name, String TheDataType, String VectorOrArray, String Action, String TheValue)
 {
-	print("\""+Name+"\" \""+TheDataType+"\" \""+VectorOrArray+"\" \""+Action+"\" \""+TheValue+"\"");
+//	print("\""+Name+"\" \""+TheDataType+"\" \""+VectorOrArray+"\" \""+Action+"\" \""+TheValue+"\"");
 	String TheReturn = "";
 	if (VectorOrArray == "vector")
 	{
@@ -511,6 +514,17 @@ String VectAndArray(String Name, String TheDataType, String VectorOrArray, Strin
 			if ((!IsIn(Name,"[")) && (!IsIn(Name,"]")))
 			{
 				TheReturn = Name+".push_back("+TheValue+")";
+			}
+			else
+			{
+				if (TheValue != "")
+				{
+					TheReturn = Name+" = "+TheValue;
+				}
+				else
+				{
+					TheReturn = Name;
+				}
 			}
 		}
 	}
@@ -1038,18 +1052,22 @@ String TranslateTag(String Input)
 		TheDataType = AfterSplit(TheDataType,'(');
 		Action = AfterSplit(Action,')');
 
-		if (StartsWith(TheDataType,"v:"))
+		if (StartsWith(TheDataType,"a:"))
+		{
+			TheDataType = AfterSplit(TheDataType,':');
+			TheDataType = TheDataType+":array";
+		}
+		else if (StartsWith(TheDataType,"v:"))
 		{
 			TheDataType = AfterSplit(TheDataType,':');
 			TheDataType = TheDataType+":vector";
-//			Action = AfterSplit(Action,':');
 		}
 
 		//replacing data type to represent the variable
 		if (StartsWith(Action,":"))
 		{
 			Action = TheDataType+Action;
-			if (!IsIn(TheDataType,"vector"))
+			if ((!IsIn(TheDataType,"array")) && (!IsIn(TheDataType,"vector")))
 			{
 				TheDataType = "";
 			}
@@ -1061,7 +1079,7 @@ String TranslateTag(String Input)
 			Action = BeforeSplit(Action,':');
 		}
 
-		if (Value != "")
+		if ((Action != "") && (Value != ""))
 		{
 			if (StartsWith(Value,"vector:") || StartsWith(Value,"array:"))
 			{
@@ -1108,16 +1126,31 @@ String TranslateTag(String Input)
 			else if ((EndsWith(TheDataType,":vector")) || (EndsWith(TheDataType,":array")))
 			{
 				Value = AfterSplit(Value,':');
-				TheReturn = Parent+ContentFor+"stmt:<"+TheDataType+">"+Action+":"+Value;
+				if (TheDataType == Action+":vector")
+				{
+					TheReturn = Parent+ContentFor+"stmt:<"+TheDataType+">"+Action+":"+Value;
+				}
+				else
+				{
+					TheReturn = Parent+ContentFor+"var:<"+TheDataType+">"+Action+":"+Value;
+				}
 			}
 			else
 			{
 				TheReturn = Parent+ContentFor+"var:("+TheDataType+")"+Action+"= "+Value;
 			}
 		}
+		else if (Action == "")
+		{
+			if (EndsWith(TheDataType,":vector"))
+			{
+				Action = TheDataType;
+				Action = BeforeSplit(Action,':');
+				TheReturn = Parent+ContentFor+"stmt:<"+TheDataType+">"+Action;
+			}
+		}
 		else
 		{
-
 			if (EndsWith(TheDataType,":vector"))
 			{
 //				TheReturn = Parent+ContentFor+"var:<"+TheDataType+">:"+Action;

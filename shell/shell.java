@@ -107,6 +107,7 @@ public class shell {
 			Example("(Type):\"Not Food or Drink\" el");
 			Example("(std::string)name:\"\" el (int)point:0 el (std::string)james=\"James\" el (int)help el (help):0 el");
 			Example("(auto)drink:[Pop]:\"\" el");
+			Example("(v:string)messages:\"This is it\",\"and another one\" el");
 		}
 		else if (Type.equals("stmt"))
 		{
@@ -115,6 +116,8 @@ public class shell {
 			print(Type+":endline\t\tPlace the \";\" at the end of the statement");
 			print(Type+":newline\t\tPlace and empty line");
 			print(Type+":method-<name>\tcall a method and the name of the method");
+			Example("(v:messages):\"here is another\" el");
+			Example("(v:messages[0]):\"here is another\" el");
 		}
 		else
 		{
@@ -522,6 +525,19 @@ public class shell {
 					TheReturn.append(".add(");
 					TheReturn.append(TheValue);
 					TheReturn.append(")");
+				}
+				else
+				{
+					if (!TheValue.equals(""))
+					{
+						TheReturn.append(Name);
+						TheReturn.append(" = ");
+						TheReturn.append(TheValue);
+					}
+					else
+					{
+						TheReturn.append(Name);
+					}
 				}
 			}
 		}
@@ -1302,7 +1318,14 @@ public class shell {
 					Value = AfterSplit(Value,":");
 					TheReturn.append(Parent);
 					TheReturn.append(ContentFor);
-					TheReturn.append("stmt:<");
+					if (TheDataType.equals(Action+":vector"))
+					{
+						TheReturn.append("stmt:<");
+					}
+					else
+					{
+						TheReturn.append("var:<");
+					}
 					TheReturn.append(TheDataType);
 					TheReturn.append(">");
 					TheReturn.append(Action);

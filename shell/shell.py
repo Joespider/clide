@@ -74,6 +74,8 @@ def Help(Type):
 		Example("(Type):\"Not Food or Drink\" el")
 		Example("(std::string)name:\"\" el (int)point:0 el (std::string)james=\"James\" el (int)help el (help):0 el")
 		Example("(auto)drink:[Pop]:\"\" el")
+		Example("(v:string)messages:\"This is it\",\"and another one\" el")
+		Example("(v:messages):\"here is another\" el")
 	elif Type == "stmt":
 		print(Type+":<type>")
 		print(Type+":method\t\tcall a method");
@@ -238,7 +240,10 @@ def VectAndArray(Name, TheDataType, VectorOrArray, Action, TheValue):
 			if (not IsIn(Name,"[")) and (not IsIn(Name,"]")):
 				TheReturn = Name+".append("+TheValue+")"
 			else:
-				TheReturn = Name
+				if TheValue != "":
+					TheReturn = Name+" = "+TheValue
+				else:
+					TheReturn = Name
 	elif VectorOrArray == "array":
 		plc = ""
 
@@ -598,7 +603,10 @@ def TranslateTag(Input):
 				TheReturn = Parent+ContentFor+"var:("+TheDataType+")"+Action+"= "+Value
 			elif EndsWith(TheDataType,":vector") or EndsWith(TheDataType,":array"):
 				Value = AfterSplit(Value,":")
-				TheReturn = Parent+ContentFor+"stmt:<"+TheDataType+">"+Action+":"+Value
+				if TheDataType == Action+":vector":
+					TheReturn = Parent+ContentFor+"stmt:<"+TheDataType+">"+Action+":"+Value
+				else:
+					TheReturn = Parent+ContentFor+"var:<"+TheDataType+">"+Action+":"+Value
 			else:
 				TheReturn = Parent+ContentFor+"var:("+TheDataType+")"+Action+"= "+Value
 		else:
