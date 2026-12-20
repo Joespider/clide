@@ -6,7 +6,7 @@ static mut DEBUG_1: bool = false;
 static mut DEBUG_2: bool = false;
 static mut DEBUG_3: bool = false;
 
-const SHELL_VERSION: &str = "0.1.43";
+const SHELL_VERSION: &str = "0.1.44";
 
 fn get_os() -> String
 {
@@ -3935,6 +3935,13 @@ fn gen_variables(the_tabs: &str, the_kind_type: &str, the_content: &str) -> Stri
 		{
 			the_name = after_split(&the_name,":");
 			new_var.push_str(&gen_vect_and_array(&the_name, &var_type, &v_or_a, "variable",&gen_code("",&translate_tag(&after_split(&the_name,":")))));
+		}
+		else if is_in(&the_name,":")
+		{
+			the_value = after_split(&the_name,":");
+			the_name = before_split(&the_name,":");
+//			new_var.push_str(&gen_vect_and_array(&the_name, &var_type, &v_or_a, "variable",&gen_code("",&translate_tag(&after_split(&the_name,":")))));
+			new_var.push_str(&gen_vect_and_array(&the_name, &var_type, &v_or_a, "variable",&the_value));
 		}
 		else
 		{

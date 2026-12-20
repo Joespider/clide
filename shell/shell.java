@@ -12,7 +12,7 @@ import java.io.IOException;
 
 //class name
 public class shell {
-	private static String Version = "0.1.41";
+	private static String Version = "0.1.42";
 
 	//layer 1 debugging
 	private static boolean Debug1 = false;
@@ -488,9 +488,7 @@ public class shell {
 	}
 
 	//https://www.geeksforgeeks.org/java/java-util-vector-class-java/
-	private static String VectAndArray(
-String Name, String TheDataType, String VectorOrArray, String Action, String TheValue
-)
+	private static String VectAndArray(String Name, String TheDataType, String VectorOrArray, String Action, String TheValue)
 	{
 		StringBuilder TheReturn = new StringBuilder("");
 		if (VectorOrArray.equals("vector"))
@@ -503,7 +501,9 @@ String Name, String TheDataType, String VectorOrArray, String Action, String The
 					TheReturn.append(TheDataType);
 					TheReturn.append("> ");
 					TheReturn.append(Name);
-					TheReturn.append(" = new Vector<>()");
+					TheReturn.append(" = new Vector<>(");
+					TheReturn.append(TheValue);
+					TheReturn.append(")");
 				}
 				else
 				{
@@ -3851,6 +3851,14 @@ String Name, String TheDataType, String VectorOrArray, String Action, String The
 */
 				Name = AfterSplit(Name,":");
 				NewVar.append(VectAndArray(Name, VarType, VorA, "variable",GenCode("",TranslateTag(TheValue))));
+			}
+			else if (IsIn(Name,":"))
+			{
+				TheValue = AfterSplit(Name,":");
+				Name = BeforeSplit(Name,":");
+
+//				NewVar.append(VectAndArray(Name, VarType, VorA, "variable",GenCode("",TranslateTag(TheValue))));
+				NewVar.append(VectAndArray(Name, VarType, VorA, "variable",TheValue));
 			}
 			else
 			{

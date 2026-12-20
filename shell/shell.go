@@ -2594,6 +2594,11 @@ func Variables(Tabs string, TheKindType string, Content string) string {
 */
 			Name = AfterSplit(Name,":")
 			NewVar = VectAndArray(Name, VarType, VorA, "variable",GenCode("",TranslateTag(TheValue)))
+		} else if IsIn(Name,":") {
+			TheValue = AfterSplit(Name,":")
+			Name = BeforeSplit(Name,":")
+//			NewVar = VectAndArray(Name, VarType, VorA, "variable",GenCode("",TranslateTag(TheValue)))
+			NewVar = VectAndArray(Name, VarType, VorA, "variable",TheValue)
 		} else {
 			NewVar = VectAndArray(Name, VarType, VorA, "variable","")
 		}

@@ -17,7 +17,7 @@
 //Convert std::string to String
 #define String std::string
 
-String Version = "0.1.55";
+String Version = "0.1.56";
 
 //layer 1 debugging
 bool Debug1 = false;
@@ -491,6 +491,7 @@ void banner()
 
 String VectAndArray(String Name, String TheDataType, String VectorOrArray, String Action, String TheValue)
 {
+	print("\""+Name+"\" \""+TheDataType+"\" \""+VectorOrArray+"\" \""+Action+"\" \""+TheValue+"\"");
 	String TheReturn = "";
 	if (VectorOrArray == "vector")
 	{
@@ -498,7 +499,7 @@ String VectAndArray(String Name, String TheDataType, String VectorOrArray, Strin
 		{
 			if (TheValue != "")
 			{
-				TheReturn = "std::vector<"+TheDataType+"> "+Name+" = "+TheValue;
+				TheReturn = "std::vector<"+TheDataType+"> "+Name+" = {"+TheValue+"}";
 			}
 			else
 			{
@@ -3448,6 +3449,13 @@ String Variables(String Tabs, String TheKindType, String Content)
 */
 			Name = AfterSplit(Name,':');
 			NewVar = VectAndArray(Name, VarType, VorA, "variable",GenCode("",TranslateTag(TheValue)));
+		}
+		else if (IsIn(Name,":"))
+		{
+			TheValue = AfterSplit(Name,':');
+			Name = BeforeSplit(Name,':');
+//			NewVar = VectAndArray(Name, VarType, VorA, "variable",GenCode("",TranslateTag(TheValue)));
+			NewVar = VectAndArray(Name, VarType, VorA, "variable",TheValue);
 		}
 		else
 		{

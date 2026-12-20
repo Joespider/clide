@@ -2,7 +2,7 @@ import os
 import sys
 import platform
 
-Version = "0.1.39"
+Version = "0.1.40"
 
 Debug1 = False
 Debug2 = False
@@ -608,7 +608,6 @@ def TranslateTag(Input):
 			else:
 #				TheReturn = Parent+ContentFor+Nest+"var:("+TheDataType+")"+Action
 				TheReturn = Parent+ContentFor+"var:("+TheDataType+")"+Action
-
 	#This is an example of handling vecotors and arrays
 	#	<type>name:value
 	#
@@ -1957,7 +1956,6 @@ def Variables(Tabs, TheKindType, Content):
 					VariableContent = VariableContent + GenCode(Tabs,AutoTabs)
 					AutoTabs = ""
 
-
 	#Pull Variable Type
 	if StartsWith(TheKindType,"(") and IsIn(TheKindType,")"):
 		VarType = BeforeSplit(TheKindType,")")
@@ -2002,6 +2000,14 @@ def Variables(Tabs, TheKindType, Content):
 #			TheValue = AfterSplit(Name,":")
 			Name = AfterSplit(Name,":")
 			NewVar = VectAndArray(Name, VarType, VorA, "variable",GenCode("",TranslateTag(TheValue)))
+		elif IsIn(Name,":"):
+			TheValue = AfterSplit(Name,":")
+			Name = BeforeSplit(Name,":")
+#			print(TranslateTag(TheValue))
+#			print(GenCode("",TranslateTag(TheValue)))
+#			NewVar = VectAndArray(Name, VarType, VorA, "variable",TheValue)
+#			NewVar = VectAndArray(Name, VarType, VorA, "variable",GenCode("",TranslateTag(TheValue)))
+			NewVar = VectAndArray(Name, VarType, VorA, "variable",TheValue)
 		else:
 			NewVar = VectAndArray(Name, VarType, VorA, "variable","")
 
