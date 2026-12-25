@@ -12,7 +12,7 @@ import java.io.IOException;
 
 //class name
 public class shell {
-	private static String Version = "0.1.43";
+	private static String Version = "0.1.44";
 
 	//layer 1 debugging
 	private static boolean Debug1 = false;
@@ -2164,7 +2164,7 @@ public class shell {
 				StringBuilder ParseContent = new StringBuilder("");
 				String Corrected = "";
 
-				if (!(StartsWith(Content.toString(), "method-")) && (IsIn(Content.toString(), " method-")))
+				if (((!(StartsWith(Content.toString(), "method-"))) && (IsIn(Content.toString(), " method-"))) || (StartsWith(Content.toString(), "method-")) && (IsIn(Content.toString(), " method-s")))
 //				if (IsIn(OtherContent.toString()," method-"))
 				{
 
