@@ -6,7 +6,7 @@ static mut DEBUG_1: bool = false;
 static mut DEBUG_2: bool = false;
 static mut DEBUG_3: bool = false;
 
-const SHELL_VERSION: &str = "0.1.44";
+const SHELL_VERSION: &str = "0.1.45";
 
 fn get_os() -> String
 {
@@ -210,6 +210,21 @@ fn ends_with(str: &str, end: &str) -> bool
 		return false;
 	}
 }	
+
+fn remove_tail(original: &str, end: &str) -> String
+{
+	if original.ends_with(end)
+	{
+		let mut new_str = String::from(original);
+		new_str.truncate(new_str.len() - end.len());
+		return new_str;
+	}
+	else
+	{
+		return original.to_string();
+	}
+}
+
 
 fn raw_input(message: &str) -> String
 {
@@ -435,11 +450,23 @@ fn gen_vect_and_array(name: &str, the_data_type: &str, new_vector_or_array: &str
 		{
 			if the_value != ""
 			{
-				the_return.push_str("let mut ");
-				the_return.push_str(&new_name);
-				the_return.push_str(" = vec![");
-				the_return.push_str(the_value);
-				the_return.push_str("]");
+				if starts_with(the_value,"[") && is_in(the_value,"]")
+				{
+					the_return.push_str("let mut ");
+					the_return.push_str(&new_name);
+//					the_return.push_str(" = vec![");
+					the_return.push_str(" = ");
+					the_return.push_str(&gen_code("",&translate_tag(the_value)));
+//					the_return.push_str("]");
+				}
+				else
+				{
+					the_return.push_str("let mut ");
+					the_return.push_str(&new_name);
+					the_return.push_str(" = vec![");
+					the_return.push_str(the_value);
+					the_return.push_str("]");
+				}
 			}
 			else
 			{
@@ -459,7 +486,7 @@ fn gen_vect_and_array(name: &str, the_data_type: &str, new_vector_or_array: &str
 			{
 				the_return.push_str(&new_name);
 				the_return.push_str(".push(");
-				the_return.push_str(the_value);
+				the_return.push_str(&remove_tail(the_value,".to_string()"));
 				the_return.push_str(")");
 			}
 			else
@@ -468,7 +495,8 @@ fn gen_vect_and_array(name: &str, the_data_type: &str, new_vector_or_array: &str
 				{
 					the_return.push_str(&new_name);
 					the_return.push_str(" = ");
-					the_return.push_str(&the_value);
+					the_return.push_str(&remove_tail(the_value,".to_string()"));
+//					the_return.push_str(&the_value);
 				}
 				else
 				{
@@ -493,13 +521,25 @@ fn gen_vect_and_array(name: &str, the_data_type: &str, new_vector_or_array: &str
 			new_data_type = data_type(&new_data_type,false);
 			if the_value != ""
 			{
-				the_return.push_str(&new_data_type);
-				the_return.push_str(" ");
-				the_return.push_str(&new_name);
-				the_return.push_str("[");
-				the_return.push_str(&plc);
-				the_return.push_str("] = ");
-				the_return.push_str(the_value);
+				if starts_with(the_value,"[") && is_in(the_value,"]")
+				{
+					the_return.push_str("let mut ");
+					the_return.push_str(&new_name);
+//					the_return.push_str(" = vec![");
+					the_return.push_str(" = ");
+					the_return.push_str(&gen_code("",&translate_tag(the_value)));
+//					the_return.push_str("]");
+				}
+				else
+				{
+					the_return.push_str(&new_data_type);
+					the_return.push_str(" ");
+					the_return.push_str(&new_name);
+					the_return.push_str("[");
+					the_return.push_str(&plc);
+					the_return.push_str("] = ");
+					the_return.push_str(the_value);
+				}
 			}
 			else
 			{
@@ -1135,7 +1175,7 @@ fn translate_tag(input: &str) -> String
 		if starts_with(&action,":")
 		{
 			action = ["",&the_data_type,&action].concat();
-			if !is_in(&the_data_type,"vector")
+			if !is_in(&the_data_type,"array") && !is_in(&the_data_type,"vector")
 			{
 				the_data_type = "".to_string();
 			}
@@ -1176,8 +1216,11 @@ fn translate_tag(input: &str) -> String
 				value = ["{}-",&the_nest.to_string(),&value].concat();
 			}
 
-			//translate value, if needed
-			value = translate_tag(&value);
+			if starts_with(&value,"[") && !is_in(&value,"]")
+			{
+				//translate value, if needed
+				value = translate_tag(&value);
+			}
 
 			if starts_with(&value,"\"")
 			{
@@ -1197,10 +1240,13 @@ fn translate_tag(input: &str) -> String
 			}
 			else if ends_with(&the_data_type,":vector") || ends_with(&the_data_type,":array")
 			{
-				value = after_split(&value,":");
+				if !starts_with(&value,"[") && !is_in(&value,"]")
+				{
+					value = after_split(&value,":");
+				}
 				the_return.push_str(&parent);
 				the_return.push_str(&content_for);
-				if the_data_type == [&action,":vector"].concat()
+				if the_data_type == [&action,":vector"].concat() || the_data_type == [&action,":array"].concat()
 				{
 					the_return.push_str("stmt:<");
 				}
@@ -2383,7 +2429,7 @@ fn gen_method(the_tabs: &str, name: &str, the_content: &str) -> String
 
 			let mut parse_content = String::from("");
 
-			if ! starts_with(&the_other_content, "method-") && is_in(&the_other_content, " method-")
+			if ! starts_with(&the_other_content, "method-") && is_in(&the_other_content, " method-") || starts_with(&the_other_content, "method-") && is_in(&the_other_content, " method-s")
 //			if is_in(&the_other_content," method-")
 			{
 				unsafe

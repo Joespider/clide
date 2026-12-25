@@ -9,7 +9,7 @@ import (
 	"strings"
 	)
 
-var Version string = "0.1.45"
+var Version string = "0.1.46"
 var Debug1 bool = false
 var Debug2 bool = false
 var Debug3 bool = false
@@ -299,8 +299,13 @@ func VectAndArray(Name string, TheDataType string, VectorOrArray string, Action 
 	if VectorOrArray == "vector" {
 		if Action == "variable" {
 			if TheValue != "" {
-//				TheReturn = Name+" "+"[]"+TheDataType+" = "+TheValue
-				TheReturn = Name+" := "+"[]"+TheDataType+"{"+TheValue+"}"
+				if StartsWith(TheValue,"[") && IsIn(TheValue,"]") {
+					TheValue = TranslateTag(TheValue)
+					TheValue = GenCode("",TheValue)
+					TheReturn = Name+" = "+"[]"+TheDataType+"{"+TheValue+"}"
+				} else {
+					TheReturn = Name+" = "+"[]"+TheDataType+"{"+TheValue+"}"
+				}
 			} else {
 				TheReturn = Name+" "+"[]"+TheDataType
 			}
@@ -326,6 +331,11 @@ func VectAndArray(Name string, TheDataType string, VectorOrArray string, Action 
 			}
 			TheDataType = DataType(TheDataType,false)
 			if TheValue != "" {
+				if StartsWith(TheValue,"[") && IsIn(TheValue,"]") {
+					TheValue = TranslateTag(TheValue)
+					TheValue = GenCode("",TheValue)
+				}
+
 				TheReturn = Name+" ["+plc+"]"+TheDataType+" = "+TheValue
 			} else {
 				TheReturn = Name+" "+"["+plc+"]"+TheDataType
@@ -338,7 +348,13 @@ func VectAndArray(Name string, TheDataType string, VectorOrArray string, Action 
 			}
 
 			if TheValue != "" {
-				TheReturn = Name+"["+plc+"] = "+TheValue
+				if StartsWith(TheValue,"[") && IsIn(TheValue,"]") {
+					TheValue = TranslateTag(TheValue)
+					TheValue = GenCode("",TheValue)
+					TheReturn = Name+"["+plc+"] = "+TheValue
+				} else {
+					TheReturn = Name+"["+plc+"] = "+TheValue
+				}
 			} else {
 				TheReturn = Name+"["+plc+"]"
 			}
@@ -748,7 +764,7 @@ func TranslateTag(Input string) string {
 		//replacing data type to represent the variable
 		if StartsWith(Action,":") {
 			Action = TheDataType+Action
-			if !IsIn(TheDataType,"vector") {
+			if !IsIn(TheDataType,"arrat") && !IsIn(TheDataType,"vector") {
 				TheDataType = ""
 			}
 		}
@@ -779,9 +795,9 @@ func TranslateTag(Input string) string {
 			}
 
 			//translate value, if needed
-			Value = TranslateTag(Value)
-//			Value = GenCode("",Value)
-//			TheReturn = Parent+ContentFor+Nest+"var:("+TheDataType+")"+Action+"= "+Value
+			if !EndsWith(TheDataType,":vector") && !EndsWith(TheDataType,":array") {
+				Value = TranslateTag(Value)
+			}
 
 			if StartsWith(Value,"\"") {
 				Value = "stmt:"+Value
@@ -790,8 +806,12 @@ func TranslateTag(Input string) string {
 			if StartsWith(Value,"vector:") || StartsWith(Value,"array:") {
 				TheReturn = Parent+ContentFor+"var:("+TheDataType+")"+Action+"= "+Value
 			} else if EndsWith(TheDataType,":vector") || EndsWith(TheDataType,":array") {
-				Value = AfterSplit(Value,":")
-				if TheDataType == Action+":vector" {
+
+				if StartsWith(Value,"[") && !IsIn(Value,"]") {
+					Value = AfterSplit(Value,":")
+				}
+
+				if TheDataType == Action+":vector" || TheDataType == Action+":array" {
 					TheReturn = Parent+ContentFor+"stmt:<"+TheDataType+">"+Action+":"+Value
 				} else {
 					TheReturn = Parent+ContentFor+"var:<"+TheDataType+">"+Action+":"+Value
@@ -1494,7 +1514,7 @@ func Method(Tabs string, Name string, Content string) string {
 
 			var ParseContent string = ""
 			var Corrected string = ""
-			if ! StartsWith(Content, "method-") && IsIn(Content, " method-") {
+			if ! StartsWith(Content, "method-") && IsIn(Content, " method-") || StartsWith(Content, "method-") && IsIn(Content, " method-s") {
 //			if IsIn(OtherContent," method-") {
 
 				//layer 2 debugging

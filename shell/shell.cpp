@@ -17,7 +17,7 @@
 //Convert std::string to String
 #define String std::string
 
-String Version = "0.1.57";
+String Version = "0.1.59";
 
 //layer 1 debugging
 bool Debug1 = false;
@@ -164,9 +164,11 @@ void Help(String Type)
 		print("");
 		print("{EXAMPLE}");
 		print("");
-		Example("if:Type(-eq)\"String\"");
-		Example("else-if:Type(-eq)\"String\"");
+		Example("if:Type==\"String\"");
+		Example("else-if:Type==\"String\"");
 		Example("else");
+		Example("if: >if: >>if: >>else >else-if: >else >>if: >>else");
+		Example("if: +->if: +->>if: +->>else +->else-if: +->else +->>if: +->>else");
 		Example("if:true (String)drink:[Pop]:one,two el >if:[IsString]:drink==true [drink]: el >>if:drink==\"coke\" >>else nl >else-if:[IsInt]:drink==false nl >else >>if: nl >>else nl");
 		Example("if:true (String)drink:[Pop]:one,two el >if:[IsString]:drink==true >>if:drink==\"coke\" >>else nl >else-if:[IsInt]:drink==false nl >else >>if: nl >>else nl");
 		Example("if:Food!=\"\" +->if:[IsDrink]:drink==true +-(Type):\"Drink\" +-el +->>if:[IsNotEmpty]:Food +-[Drink]:Food +-el +->>>if:mood!=\"happy\" +-[print]:\"I am \"+mood +-el +->>>>if:mood==\"unhappy\" +-[ChearUp]:mood +-el +-[print]:\"I am \"+mood +-el <<<<-+-[ImHappy]: <<<<-+-el <<<-+-[Refill]: <<<-+-el <<-+-[Complete]: <<-+-el <<-+-[NewLine]: <<-+-el +->else-if:[IsFood]:Food==true +-(Type):\"Food\" +-el +->>while:[IsNotEmpty]:Food o-[Eat]:Food o-el o->>if:mood!=\"happy\" +-[print]:\"I am \"+mood +-el +->>>do-while:mood==\"unhappy\" o-[ChearUp]:mood o-el o-[print]:\"I am \"+mood o-el <<<<-+-[print]:\"I am \"+mood+\" now\" <<<<-+-el +->else +-(Type):\"Not Food or Drink\" +-el");
@@ -181,11 +183,12 @@ void Help(String Type)
 	}
 	else if (Type == "stmt")
 	{
-		print(Type+":<type>");
-		print(Type+":method\t\tcall a method");
-		print(Type+":endline\t\tPlace the \";\" at the end of the statement");
-		print(Type+":newline\t\tPlace and empty line");
-		print(Type+":method-<name>\tcall a method and the name of the method");
+//		print(Type+":<type>");
+//		print("[name]:parameter,parameter\t\tcall a method");
+//		print("el\t\t\tPlace the \";\" at the end of the statement");
+//		print("nl\t\t\tPlace and empty line");
+//		print(Type+":method-<name>\tcall a method and the name of the method");
+
 		Example("(v:messages):\"here is another\" el");
 		Example("(v:messages[0]):\"here is another\" el");
 	}
@@ -502,7 +505,16 @@ String VectAndArray(String Name, String TheDataType, String VectorOrArray, Strin
 		{
 			if (TheValue != "")
 			{
-				TheReturn = "std::vector<"+TheDataType+"> "+Name+" = {"+TheValue+"}";
+				if ((StartsWith(TheValue,"[")) && (IsIn(TheValue,"]")))
+				{
+					TheValue = TranslateTag(TheValue);
+					TheValue = GenCode("",TheValue);
+					TheReturn = "std::vector<"+TheDataType+"> "+Name+" = "+TheValue;
+				}
+				else
+				{
+					TheReturn = "std::vector<"+TheDataType+"> "+Name+" = {"+TheValue+"}";
+				}
 			}
 			else
 			{
@@ -543,7 +555,16 @@ String VectAndArray(String Name, String TheDataType, String VectorOrArray, Strin
 			TheDataType = DataType(TheDataType,false);
 			if (TheValue != "")
 			{
-				TheReturn = TheDataType+" "+Name+"["+plc+"] = "+TheValue;
+				if ((StartsWith(TheValue,"[")) && (IsIn(TheValue,"]")))
+				{
+					TheValue = TranslateTag(TheValue);
+					TheValue = GenCode("",TheValue);
+					TheReturn = TheDataType+" "+Name+"["+plc+"] = "+TheValue;
+				}
+				else
+				{
+					TheReturn = TheDataType+" "+Name+"["+plc+"] = {"+TheValue+"}";
+				}
 			}
 			else
 			{
@@ -1110,9 +1131,10 @@ String TranslateTag(String Input)
 			}
 
 			//translate value, if needed
-			Value = TranslateTag(Value);
-//			Value = GenCode("",Value);
-//			TheReturn = Parent+ContentFor+Nest+"var:("+TheDataType+")"+Action+"= "+Value;
+			if ((!EndsWith(TheDataType,":vector")) && (!EndsWith(TheDataType,":array")))
+			{
+				Value = TranslateTag(Value);
+			}
 
 			if (StartsWith(Value,"\""))
 			{
@@ -1125,8 +1147,13 @@ String TranslateTag(String Input)
 			}
 			else if ((EndsWith(TheDataType,":vector")) || (EndsWith(TheDataType,":array")))
 			{
-				Value = AfterSplit(Value,':');
-				if (TheDataType == Action+":vector")
+				//making sure Value is not [method]:param,param
+				if ((!StartsWith(Value,"[")) && (!IsIn(Value,"]")))
+				{
+					Value = AfterSplit(Value,':');
+				}
+
+				if ((TheDataType == Action+":vector") || (TheDataType == Action+":array"))
 				{
 					TheReturn = Parent+ContentFor+"stmt:<"+TheDataType+">"+Action+":"+Value;
 				}
@@ -1142,7 +1169,7 @@ String TranslateTag(String Input)
 		}
 		else if (Action == "")
 		{
-			if (EndsWith(TheDataType,":vector"))
+			if ((EndsWith(TheDataType,":vector")) || (EndsWith(TheDataType,":array")))
 			{
 				Action = TheDataType;
 				Action = BeforeSplit(Action,':');
@@ -1151,7 +1178,7 @@ String TranslateTag(String Input)
 		}
 		else
 		{
-			if (EndsWith(TheDataType,":vector"))
+			if ((EndsWith(TheDataType,":vector")) || (EndsWith(TheDataType,":array")))
 			{
 //				TheReturn = Parent+ContentFor+"var:<"+TheDataType+">:"+Action;
 				TheReturn = Parent+ContentFor+"var:<"+TheDataType+">"+Action;
@@ -2111,7 +2138,8 @@ String Method(String Tabs, String Name, String Content)
 
 			String ParseContent = "";
 			String Corrected = "";
-			if (!(StartsWith(Content, "method-")) && (IsIn(Content, " method-")))
+			if ((!(StartsWith(Content, "method-")) && (IsIn(Content, " method-"))) || ((StartsWith(Content, "method-")) && (IsIn(Content, " method-s"))))
+
 //			if (IsIn(OtherContent," method-"))
 			{
 				//layer 2 debugging

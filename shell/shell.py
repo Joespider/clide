@@ -2,7 +2,7 @@ import os
 import sys
 import platform
 
-Version = "0.1.40"
+Version = "0.1.42"
 
 Debug1 = False
 Debug2 = False
@@ -231,11 +231,12 @@ def VectAndArray(Name, TheDataType, VectorOrArray, Action, TheValue):
 	TheReturn = ""
 	if VectorOrArray == "vector":
 		if Action == "variable":
-			TheReturn = Name+" = ["+TheValue+"]"
-#			if TheValue != "":
-#				TheReturn = Name+" = ["+TheValue+"]"
-#			else:
-#				TheReturn = Name+" = []"
+			if StartsWith(TheValue,"[") and IsIn(TheValue,"]"):
+				TheValue = TranslateTag(TheValue)
+				TheValue = GenCode("",TheValue)
+				TheReturn = Name+" = "+TheValue
+			else:
+				TheReturn = Name+" = ["+TheValue+"]"
 		else:
 			if (not IsIn(Name,"[")) and (not IsIn(Name,"]")):
 				TheReturn = Name+".append("+TheValue+")"
@@ -248,18 +249,13 @@ def VectAndArray(Name, TheDataType, VectorOrArray, Action, TheValue):
 		plc = ""
 
 		if Action == "variable":
-#			if IsIn(TheDataType,"[") and EndsWith(TheDataType,"]"):
-#				plc = AfterSplit(TheDataType,"[")
-#				plc = BeforeSplit(plc,"]")
-#				TheDataType = BeforeSplit(TheDataType,"[")
-#			TheDataType = DataType(TheDataType,False)
-			TheReturn = Name+" = ["+TheValue+"]"
+			if StartsWith(TheValue,"[") and IsIn(TheValue,"]"):
+				TheValue = TranslateTag(TheValue)
+				TheValue = GenCode("",TheValue)
+				TheReturn = Name+" = "+TheValue
+			else:
+				TheReturn = Name+" = ["+TheValue+"]"
 		else:
-#			if IsIn(Name,"[") and EndsWith(Name,"]"):
-#				plc = AfterSplit(Name,"[")
-#				plc = BeforeSplit(plc,"]")
-#				Name = BeforeSplit(Name,"[")
-#
 			if TheValue != "":
 #				TheReturn = Name+"["+plc+"] = "+TheValue
 				TheReturn = Name+" = "+TheValue
@@ -560,7 +556,11 @@ def TranslateTag(Input):
 		TheDataType = AfterSplit(TheDataType,"(")
 		Action = AfterSplit(Action,")")
 
-		if StartsWith(TheDataType,"v:"):
+		if StartsWith(TheDataType,"a:"):
+			TheDataType = AfterSplit(TheDataType,":")
+			TheDataType = TheDataType+":array"
+#			Action = AfterSplit(Action,":")
+		elif StartsWith(TheDataType,"v:"):
 			TheDataType = AfterSplit(TheDataType,":")
 			TheDataType = TheDataType+":vector"
 #			Action = AfterSplit(Action,":")
@@ -568,14 +568,14 @@ def TranslateTag(Input):
 		#replacing data type to represent the variable
 		if StartsWith(Action,":"):
 			Action = TheDataType+Action
-			if not IsIn(TheDataType,"vector"):
+			if not IsIn(TheDataType,"array") and not IsIn(TheDataType,"vector"):
 				TheDataType = ""
 
 		if IsIn(Action,":"):
 			Value = AfterSplit(Action,":")
 			Action = BeforeSplit(Action,":")
 
-		if Value != "":
+		if Action != "" and Value != "":
 			if StartsWith(Value,"vector:") or StartsWith(Value,"array:"):
 				Value = AfterSplit(Value,":")
 
@@ -592,7 +592,8 @@ def TranslateTag(Input):
 				Value = "{}-"+Nest+Value
 
 			#translate value, if needed
-			Value = TranslateTag(Value)
+			if not EndsWith(TheDataType,":vector") and not EndsWith(TheDataType,":array"):
+				Value = TranslateTag(Value)
 
 #			Value = GenCode("",Value)
 #			TheReturn = Parent+ContentFor+Nest+"var:("+TheDataType+")"+Action+"= "+Value
@@ -602,15 +603,23 @@ def TranslateTag(Input):
 			if StartsWith(Value,"vector:") or StartsWith(Value,"array:"):
 				TheReturn = Parent+ContentFor+"var:("+TheDataType+")"+Action+"= "+Value
 			elif EndsWith(TheDataType,":vector") or EndsWith(TheDataType,":array"):
-				Value = AfterSplit(Value,":")
-				if TheDataType == Action+":vector":
+
+				if not StartsWith(Value,"[") and not IsIn(Value,"]"):
+					Value = AfterSplit(Value,":")
+
+				if TheDataType == Action+":vector" or TheDataType == Action+":array":
 					TheReturn = Parent+ContentFor+"stmt:<"+TheDataType+">"+Action+":"+Value
 				else:
 					TheReturn = Parent+ContentFor+"var:<"+TheDataType+">"+Action+":"+Value
 			else:
 				TheReturn = Parent+ContentFor+"var:("+TheDataType+")"+Action+"= "+Value
+		elif Action == "":
+			if EndsWith(TheDataType,":vector") or EndsWith(TheDataType,":array"):
+				Action = TheDataType
+				Action = BeforeSplit(Action,":")
+				TheReturn = Parent+ContentFor+"stmt:<"+TheDataType+">"+Action
 		else:
-			if EndsWith(TheDataType,":vector"):
+			if EndsWith(TheDataType,":vector") or EndsWith(TheDataType,":array"):
 #				TheReturn = Parent+ContentFor+"var:<"+TheDataType+">:"+Action
 				TheReturn = Parent+ContentFor+"var:<"+TheDataType+">"+Action
 			else:
@@ -1083,7 +1092,7 @@ def Method(Tabs, Name, Content):
 
 			ParseContent = ""
 			Corrected = ""
-			if not StartsWith(Content, "method-") and IsIn(Content, " method-"):
+			if not StartsWith(Content, "method-") and IsIn(Content, " method-") or StartsWith(Content, "method-") and IsIn(Content, " method-s"):
 #			if IsIn(OtherContent," method-"):
 				#layer 2 debugging
 				if Debug2:

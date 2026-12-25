@@ -12,7 +12,7 @@ import java.io.IOException;
 
 //class name
 public class shell {
-	private static String Version = "0.1.42";
+	private static String Version = "0.1.43";
 
 	//layer 1 debugging
 	private static boolean Debug1 = false;
@@ -500,13 +500,28 @@ public class shell {
 			{
 				if (!TheValue.equals(""))
 				{
-					TheReturn.append("Vector<");
-					TheReturn.append(TheDataType);
-					TheReturn.append("> ");
-					TheReturn.append(Name);
-					TheReturn.append(" = new Vector<>(");
-					TheReturn.append(TheValue);
-					TheReturn.append(")");
+					if ((StartsWith(TheValue,"[")) && (IsIn(TheValue,"]")))
+					{
+						TheValue = TranslateTag(TheValue);
+						TheValue = GenCode("",TheValue);
+						TheReturn.append("Vector<");
+						TheReturn.append(TheDataType);
+						TheReturn.append("> ");
+						TheReturn.append(Name);
+						TheReturn.append(" = new Vector<>(");
+						TheReturn.append(TheValue);
+						TheReturn.append(")");
+					}
+					else
+					{
+						TheReturn.append("Vector<");
+						TheReturn.append(TheDataType);
+						TheReturn.append("> ");
+						TheReturn.append(Name);
+						TheReturn.append(" = new Vector<>(");
+						TheReturn.append(TheValue);
+						TheReturn.append(")");
+					}
 				}
 				else
 				{
@@ -556,13 +571,30 @@ public class shell {
 				TheDataType = DataType(TheDataType,false);
 				if (!TheValue.equals(""))
 				{
-					TheReturn.append(TheDataType);
-					TheReturn.append(" ");
-					TheReturn.append(Name);
-					TheReturn.append("[");
-					TheReturn.append(plc);
-					TheReturn.append("] = ");
-					TheReturn.append(TheValue);
+
+					if ((StartsWith(TheValue,"[")) && (IsIn(TheValue,"]")))
+					{
+						TheValue = TranslateTag(TheValue);
+						TheValue = GenCode("",TheValue);
+						TheReturn.append(TheDataType);
+						TheReturn.append(" ");
+						TheReturn.append(Name);
+						TheReturn.append("[");
+						TheReturn.append(plc);
+						TheReturn.append("] = ");
+						TheReturn.append(TheValue);
+					}
+					else
+					{
+						TheReturn.append(TheDataType);
+						TheReturn.append(" ");
+						TheReturn.append(Name);
+						TheReturn.append("[");
+						TheReturn.append(plc);
+						TheReturn.append("] = {");
+						TheReturn.append(TheValue);
+						TheReturn.append("}");
+					}
 				}
 				else
 				{
@@ -1243,18 +1275,22 @@ public class shell {
 			TheDataType = AfterSplit(TheDataType,"(");
 			Action = AfterSplit(Action,")");
 
-			if (StartsWith(TheDataType,"v:"))
+			if (StartsWith(TheDataType,"a:"))
+			{
+				TheDataType = AfterSplit(TheDataType,":");
+				TheDataType = TheDataType+":array";
+			}
+			else if (StartsWith(TheDataType,"v:"))
 			{
 				TheDataType = AfterSplit(TheDataType,":");
 				TheDataType = TheDataType+":vector";
-//				Action = AfterSplit(Action,":");
 			}
 
 			//replacing data type to represent the variable
 			if (StartsWith(Action,":"))
 			{
 				Action = TheDataType+Action;
-				if (!IsIn(TheDataType,"vector"))
+				if ((!IsIn(TheDataType,"array")) && (!IsIn(TheDataType,"vector")))
 				{
 					TheDataType = "";
 				}
@@ -1294,8 +1330,12 @@ public class shell {
 				{
 					Value = "{}-"+Nest+Value;
 				}
-				//translate value, if needed
-				Value = TranslateTag(Value);
+
+				if ((!EndsWith(TheDataType,":vector")) && (!EndsWith(TheDataType,":array")))
+				{
+					//translate value, if needed
+					Value = TranslateTag(Value);
+				}
 
 				if (StartsWith(Value,"\""))
 				{
@@ -1315,10 +1355,15 @@ public class shell {
 				}
 				else if (EndsWith(TheDataType,":vector") || EndsWith(TheDataType,":array"))
 				{
-					Value = AfterSplit(Value,":");
+					if ((!StartsWith(Value,"[")) && (!IsIn(Value,"]")))
+
+					{
+						Value = AfterSplit(Value,":");
+					}
+
 					TheReturn.append(Parent);
 					TheReturn.append(ContentFor);
-					if (TheDataType.equals(Action+":vector"))
+					if ((TheDataType.equals(Action+":vector")) || (TheDataType.equals(Action+":array")))
 					{
 						TheReturn.append("stmt:<");
 					}
