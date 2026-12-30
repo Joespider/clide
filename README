@@ -1,5 +1,4 @@
-{File Name}:
-README
+$ ./clide.sh
                 ____                       ____
                |  __|                     |__  |
    ___   _     | |  _______   _____    ____  | |
@@ -11,39 +10,56 @@ README
                | |__                       __| |
                |____|                     |____|
 
-{Introduction}:
-Welcome to cl[ide]!
+Welcome to cl[ide]
+The command line IDE for the Linux/Unix user
+[HINT]: enter "no-lang" for "nl" to enter into a cl[ide] shell
 
-cl[ide] is a Command Line IDE for the Linux/Unix User.
-The purpose of cl[ide] is to provide a lightweight, feature rich,
-IDE for programmers and system admins.
-
-{Usage}:
-clide.sh <language>/<args> <src code>
-
-{Examples}:
-start cl[ide] and choose langauge
-$ ./clide.sh
+~Choose a language~
+cl[ide](Bash C C++ Go Java Perl Python Ruby Rust):~$ 
 
 
-start cl[ide] and pre-select language
-[HINT]: C++ corresponds with langs/Lang.C++
+
 $ ./clide.sh C++
-cl[ide](C++):$
+  .oooooo.
+ d8P'  `Y8b
+888              88         88
+888              88         88
+888          8888888888 8888888888
+`88b    ooo      88         88
+ `Y8bood8P'      88         88
 
+(0.95.96)
 
-start cl[ide], pre-select langauge, and choose existing source code
-$./clide.sh C++ test
-cl[ide](C++{test.cpp}):$
+"Welcome to cl[ide]"
+"The command line IDE for the Linux/Unix user"
+cl[ide](C++):~$ 
+cl[ide](C++):~$ ls
+program.cpp
+cl[ide](C++):~$ 
+cl[ide](C++):~$ set program
+cl[ide](C++{program.cpp}):~$ 
+cl[ide](C++{program.cpp}):~$ cpl
+[C++ Code Compiled]
+cl[ide](C++{program.cpp}):~$ 
+cl[ide](C++{program.cpp}):~$ run
+[program] *Started*
+Hello World!
+[program] *Finished*
 
-swap language mid-session
-cl[ide](C++):$ use Java
-cl[ide](Java):$
+cl[ide](C++{program.cpp}):~$ unset
+cl[ide](C++):~$ 
+cl[ide](C++):~$ Java
+cl[ide](Java):~$ 
+cl[ide](Java):~$ ls
+program.java
+cl[ide](Java{program.java}):~$ cpl
+[Java Code Compiled (CLASS)]
+cl[ide](Java{program.java}):~$
+cl[ide](Java{program.java}):~$ cpl --jar
+[Java Code Compiled (JAR)]
+cl[ide](Java{program.java}):~$ run
+[program.jar] *Started*
+Hello World!
+[program.jar] *Finished*
 
-OR
-
-cl[ide](C++):$ Java
-cl[ide](Java):$
-
-{Other}:
-Always ask cl[ide] for "help"
+cl[ide](Java{program.java}):~$
