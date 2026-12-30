@@ -6,7 +6,7 @@ static mut DEBUG_1: bool = false;
 static mut DEBUG_2: bool = false;
 static mut DEBUG_3: bool = false;
 
-const SHELL_VERSION: &str = "0.1.34";
+const SHELL_VERSION: &str = "0.1.46";
 
 fn get_os() -> String
 {
@@ -95,6 +95,7 @@ fn the_help(the_type: &str)
 		example("(Type):\"Not Food or Drink\" el");
 		example("(std::string)name:\"\" el (int)point:0 el (std::string)james=\"James\" el (int)help el (help):0 el");
 		example("(auto)drink:[Pop]:\"\" el");
+		example("(v:string)messages:\"This is it\",\"and another one\" el");
 	}
 	else if new_the_type == "stmt"
 	{
@@ -102,6 +103,8 @@ fn the_help(the_type: &str)
 		println!("{}:endline\t\tPlace the \";\" at the end of the statement",new_the_type);
 		println!("{}:newline\t\tPlace and empty line",new_the_type);
 		println!("{}:method-<name>\tcall a method and the name of the method",new_the_type);
+		example("(v:messages):\"here is another\" el");
+		example("(v:messages[0]):\"here is another\" el");
 	}
 	else
 	{
@@ -207,6 +210,21 @@ fn ends_with(str: &str, end: &str) -> bool
 		return false;
 	}
 }	
+
+fn remove_tail(original: &str, end: &str) -> String
+{
+	if original.ends_with(end)
+	{
+		let mut new_str = String::from(original);
+		new_str.truncate(new_str.len() - end.len());
+		return new_str;
+	}
+	else
+	{
+		return original.to_string();
+	}
+}
+
 
 fn raw_input(message: &str) -> String
 {
@@ -414,28 +432,52 @@ fn banner()
 
 fn gen_vect_and_array(name: &str, the_data_type: &str, new_vector_or_array: &str, action: &str, the_value: &str) -> String
 {
+/*
+	println!("name: {}",name);
+	println!("the_data_type: {}",the_data_type);
+	println!("new_vector_or_array: {}",new_vector_or_array);
+	println!("action: {}",action);
+	println!("the_value: {}",the_value);
+*/
 	let mut new_name = String::from(name);
 	let mut the_return = String::from("");
 	let mut new_data_type = String::from(the_data_type);
+
+	//https://www.w3schools.com/rust/rust_vectors.php
 	if new_vector_or_array == "vector"
 	{
 		if action == "variable"
 		{
 			if the_value != ""
 			{
-				the_return.push_str("std::vector<");
-				the_return.push_str(&new_data_type);
-				the_return.push_str("> ");
-				the_return.push_str(&new_name);
-				the_return.push_str(" = ");
-				the_return.push_str(the_value);
+				if starts_with(the_value,"[") && is_in(the_value,"]")
+				{
+					the_return.push_str("let mut ");
+					the_return.push_str(&new_name);
+//					the_return.push_str(" = vec![");
+					the_return.push_str(" = ");
+					the_return.push_str(&remove_tail(&gen_code("",&translate_tag(the_value)),".to_string()"));
+//					the_return.push_str("]");
+				}
+				else
+				{
+					the_return.push_str("let mut ");
+					the_return.push_str(&new_name);
+					the_return.push_str(" = vec![");
+					the_return.push_str(the_value);
+					the_return.push_str("]");
+				}
 			}
 			else
 			{
-				the_return.push_str("std::vector<");
-				the_return.push_str(&new_data_type);
-				the_return.push_str("> ");
+				the_return.push_str("let mut ");
 				the_return.push_str(&new_name);
+				the_return.push_str(" = vec![");
+				if the_data_type == "String"
+				{
+					the_return.push_str("\"\"");
+				}
+				the_return.push_str("]");
 			}
 		}
 		else
@@ -443,12 +485,29 @@ fn gen_vect_and_array(name: &str, the_data_type: &str, new_vector_or_array: &str
 			if !is_in(&new_name,"[") && !is_in(&new_name,"]")
 			{
 				the_return.push_str(&new_name);
-				the_return.push_str(".push_back(");
-				the_return.push_str(the_value);
+				the_return.push_str(".push(");
+				the_return.push_str(&remove_tail(&gen_code("",&translate_tag(the_value)),".to_string()"));
+//				the_return.push_str(&remove_tail(the_value,".to_string()"));
 				the_return.push_str(")");
+			}
+			else
+			{
+				if the_value != ""
+				{
+					the_return.push_str(&new_name);
+					the_return.push_str(" = ");
+					the_return.push_str(&remove_tail(&gen_code("",&translate_tag(the_value)),".to_string()"));
+//					the_return.push_str(&remove_tail(the_value,".to_string()"));
+//					the_return.push_str(&the_value);
+				}
+				else
+				{
+					the_return.push_str(&new_name);
+				}
 			}
 		}
 	}
+	//https://www.w3schools.com/rust/rust_arrays.php
 	else if new_vector_or_array == "array"
 	{
 		let mut plc = String::from("");
@@ -464,13 +523,26 @@ fn gen_vect_and_array(name: &str, the_data_type: &str, new_vector_or_array: &str
 			new_data_type = data_type(&new_data_type,false);
 			if the_value != ""
 			{
-				the_return.push_str(&new_data_type);
-				the_return.push_str(" ");
-				the_return.push_str(&new_name);
-				the_return.push_str("[");
-				the_return.push_str(&plc);
-				the_return.push_str("] = ");
-				the_return.push_str(the_value);
+				if starts_with(the_value,"[") && is_in(the_value,"]")
+				{
+					the_return.push_str("let mut ");
+					the_return.push_str(&new_name);
+//					the_return.push_str(" = vec![");
+					the_return.push_str(" = ");
+					the_return.push_str(&gen_code("",&translate_tag(the_value)));
+//					the_return.push_str("]");
+				}
+				else
+				{
+					the_return.push_str(&new_data_type);
+					the_return.push_str(" ");
+					the_return.push_str(&new_name);
+					the_return.push_str("[");
+					the_return.push_str(&plc);
+					the_return.push_str("] = ");
+					the_return.push_str(&gen_code("",&translate_tag(the_value)));
+//					the_return.push_str(the_value);
+				}
 			}
 			else
 			{
@@ -497,7 +569,8 @@ fn gen_vect_and_array(name: &str, the_data_type: &str, new_vector_or_array: &str
 				the_return.push_str("[");
 				the_return.push_str(&plc);
 				the_return.push_str("] = ");
-				the_return.push_str(the_value);
+				the_return.push_str(&gen_code("",&translate_tag(the_value)));
+//				the_return.push_str(the_value);
 			}
 			else
 			{
@@ -701,6 +774,11 @@ fn char_translate_from(message: &str) -> String
 	if is_in(&new_message,"||")
 	{
 		new_message = replace_all(&new_message, "||", "(-or)")
+	}
+
+	if is_in(&new_message,"&&")
+	{
+		new_message = replace_all(&new_message, "&&", "(-and)")
 	}
 
 	if is_in(&new_message," ")
@@ -1085,11 +1163,26 @@ fn translate_tag(input: &str) -> String
 		the_data_type = after_split(&the_data_type,"(");
 		action = after_split(&action,")");
 
+		if starts_with(&the_data_type,"a:")
+		{
+			the_data_type = after_split(&the_data_type,":");
+			the_data_type = [&the_data_type,":array"].concat();
+		}
+
+		if starts_with(&the_data_type,"v:")
+		{
+			the_data_type = after_split(&the_data_type,":");
+			the_data_type = [&the_data_type,":vector"].concat();
+		}
+
 		//replacing data type to represent the variable
 		if starts_with(&action,":")
 		{
 			action = ["",&the_data_type,&action].concat();
-			the_data_type = "".to_string();
+			if !is_in(&the_data_type,"array") && !is_in(&the_data_type,"vector")
+			{
+				the_data_type = "".to_string();
+			}
 		}
 
 		if is_in(&action,":")
@@ -1098,8 +1191,13 @@ fn translate_tag(input: &str) -> String
 			action = before_split(&action,":");
 		}
 
-		if value.to_string() != ""
+		if action.to_string() != "" && value.to_string() != ""
 		{
+			if starts_with(&value,"vector:") || starts_with(&value,"array:")
+			{
+				value = after_split(&value,":");
+			}
+
 			if !starts_with(&value,"stmt:") && !starts_with(&value,"[")
 			{
 				value = ["stmt:",&value].concat();
@@ -1122,28 +1220,95 @@ fn translate_tag(input: &str) -> String
 				value = ["{}-",&the_nest.to_string(),&value].concat();
 			}
 
-			//translate value, if needed
-			value = translate_tag(&value);
-			the_return.push_str(&parent);
-			the_return.push_str(&content_for);
-			the_return.push_str("var:(");
-			the_return.push_str(&the_data_type);
-			the_return.push_str(")");
-			the_return.push_str(&action);
-			the_return.push_str("= ");
+			if starts_with(&value,"[") && !is_in(&value,"]")
+			{
+				//translate value, if needed
+				value = translate_tag(&value);
+			}
+
 			if starts_with(&value,"\"")
 			{
-				the_return.push_str("stmt:");
+				value = ["stmt:",&value].concat();
 			}
-			the_return.push_str(&value);
+
+			if starts_with(&value,"vector:") || starts_with(&value,"array:")
+			{
+				the_return.push_str(&parent);
+				the_return.push_str(&content_for);
+				the_return.push_str("var:(");
+				the_return.push_str(&the_data_type);
+				the_return.push_str(")");
+				the_return.push_str(&action);
+				the_return.push_str("= ");
+				the_return.push_str(&value);
+			}
+			else if ends_with(&the_data_type,":vector") || ends_with(&the_data_type,":array")
+			{
+				if !starts_with(&value,"[") && !is_in(&value,"]")
+				{
+					value = after_split(&value,":");
+				}
+				the_return.push_str(&parent);
+				the_return.push_str(&content_for);
+				if the_data_type == [&action,":vector"].concat() || the_data_type == [&action,":array"].concat()
+				{
+					the_return.push_str("stmt:<");
+				}
+				else
+				{
+					the_return.push_str("var:<");
+				}
+				the_return.push_str(&the_data_type);
+				the_return.push_str(">");
+				the_return.push_str(&action);
+				the_return.push_str(":");
+				the_return.push_str(&value);
+			}
+			else
+			{
+				the_return.push_str(&parent);
+				the_return.push_str(&content_for);
+				the_return.push_str(&the_nest.to_string());
+				the_return.push_str("var:(");
+				the_return.push_str(&the_data_type);
+				the_return.push_str(")");
+				the_return.push_str(&action);
+				the_return.push_str("= ");
+				the_return.push_str(&value);
+			}
+		}
+		else if action.to_string() == ""
+		{
+			if ends_with(&the_data_type,":vector")
+			{
+				action = the_data_type.to_string();
+				action = before_split(&action,":");
+				the_return.push_str(&parent);
+				the_return.push_str(&content_for);
+				the_return.push_str(&the_nest.to_string());
+				the_return.push_str("stmt:<");
+				the_return.push_str(&the_data_type);
+				the_return.push_str(">");
+				the_return.push_str(&action);
+			}
 		}
 		else
 		{
 			the_return.push_str(&parent);
 			the_return.push_str(&content_for);
-			the_return.push_str("var:(");
-			the_return.push_str(&the_data_type);
-			the_return.push_str(")");
+			if ends_with(&the_data_type,":vector")
+			{
+				the_return.push_str("var:<");
+				the_return.push_str(&the_data_type);
+//				the_return.push_str(">:");
+				the_return.push_str(">");
+			}
+			else
+			{
+				the_return.push_str("var:(");
+				the_return.push_str(&the_data_type);
+				the_return.push_str(")");
+			}
 			the_return.push_str(&action);
 		}
 	}
@@ -2268,7 +2433,7 @@ fn gen_method(the_tabs: &str, name: &str, the_content: &str) -> String
 
 			let mut parse_content = String::from("");
 
-			if ! starts_with(&the_other_content, "method-") && is_in(&the_other_content, " method-")
+			if ! starts_with(&the_other_content, "method-") && is_in(&the_other_content, " method-") || starts_with(&the_other_content, "method-") && is_in(&the_other_content, " method-s")
 //			if is_in(&the_other_content," method-")
 			{
 				unsafe
@@ -3527,16 +3692,12 @@ fn gen_logic(the_tabs: &str, the_kind_type: &str, the_content: &str) -> String
 //stmt:
 fn gen_statements(the_tabs: &str, the_kind_type: &str, the_content: &str) -> String
 {
-//	let debug_1 = DEBUG_1;
-//	let debug_2 = DEBUG_2;
-
 	let tag_name: String = "stmt".to_string();
 	let mut the_last = false;
 	let mut new_kind = the_kind_type.to_string();
 	let mut the_complete = String::new();
 	let mut statement_content = String::new();
 	let mut the_other_content: String;
-//	let mut the_other_content: &str;
 	let the_name: String;
 	let mut name = String::from("");
 	let mut the_process: String;
@@ -3648,20 +3809,49 @@ fn gen_statements(the_tabs: &str, the_kind_type: &str, the_content: &str) -> Str
 	//Pull Vector or Array Type
 	if starts_with(&new_kind,"<") && is_in(&new_kind,">")
 	{
+		let mut var_type = before_split(&new_kind,">");
+		var_type = after_split(&var_type,"<");
+		var_type = before_split(&var_type,":");
+
+		unsafe
+		{
+			//layer 2 debugging
+			if DEBUG_2
+			{
+				println!("{}[VarType]:> {}",tag_name,var_type);
+			}
+		}
+
+		var_type = data_type(&var_type,false);
+
+		//vector or array
+		let mut v_or_a = after_split(&new_kind,":");
+		v_or_a = before_split(&v_or_a,">");
+
 		//name of array
 		name = after_split(&new_kind,">");
+
+//		if starts_with(&name,":")
 		if is_in(&name,":")
 		{
+//			let the_value = after_split(&after_split(&name,":"),":");
+			let the_value = after_split(&name,":");
 			name = before_split(&name,":");
-
-			the_complete.push_str(&gen_vect_and_array(&name, &data_type(&after_split(&after_split(&before_split(&new_kind,">"),"<"),":"),false), &after_split(&before_split(&new_kind,":"),"<"), "statement",&gen_code("",&translate_tag(&after_split(&name,":")))));
+			let new_value = ["stmt:",&the_value].concat();
+			the_complete.push_str(&gen_vect_and_array(&name, &var_type, &v_or_a, "statement",&gen_code("",&translate_tag(&new_value))));
 			the_complete.push_str(&statement_content);
 		}
 		else
 		{
-			the_complete.push_str(&gen_vect_and_array(&name, &data_type(&after_split(&after_split(&before_split(&new_kind,">"),"<"),":"),false), &after_split(&before_split(&new_kind,":"),"<"), "statement",""));
+			the_complete.push_str(&gen_vect_and_array(&the_name, &var_type, &v_or_a, "statement",""));
 			the_complete.push_str(&statement_content);
 		}
+/*
+		TheKindType = "";
+		TheName = "";
+		Name = "";
+		VarType = "";
+*/
 	}
 	else if the_name == "method"
 	{
@@ -3719,9 +3909,6 @@ fn gen_statements(the_tabs: &str, the_kind_type: &str, the_content: &str) -> Str
 //var:
 fn gen_variables(the_tabs: &str, the_kind_type: &str, the_content: &str) -> String
 {
-//	let debug_1 = DEBUG_1;
-//	let debug_2 = DEBUG_2;
-
 	let tag_name: String = "var".to_string();
 	let mut no_add = false;
 	let mut the_last = false;
@@ -3820,17 +4007,45 @@ fn gen_variables(the_tabs: &str, the_kind_type: &str, the_content: &str) -> Stri
 	//Pull Vector or Array Type
 	else if starts_with(&new_kind,"<") && is_in(&new_kind,">")
 	{
+//		let mut the_value: String = "".to_string();
+//		let mut v_or_a: String = "".to_string();
+
+		var_type = before_split(&new_kind,">");
+		var_type = after_split(&var_type,"<");
+		var_type = before_split(&var_type,":");
+
+		unsafe
+		{
+			//layer 2 debugging
+			if DEBUG_2
+			{
+				println!("{}[var_type]:> {}",tag_name,var_type);
+			}
+		}
+
+		var_type = data_type(&var_type,false);
+
+		let mut v_or_a: String = after_split(&new_kind,":");
+		v_or_a = before_split(&v_or_a,">");
+
 		//name of array
 		the_name = after_split(&new_kind,">");
-		if is_in(&the_name,":")
-		{
-			the_name = before_split(&the_name,":");
 
-			new_var.push_str(&gen_vect_and_array(&the_name, &data_type(&after_split(&after_split(&before_split(&new_kind,">"),"<"),":"),false), &after_split(&before_split(&new_kind,":"),"<"), "variable",&gen_code("",&translate_tag(&after_split(&the_name,":")))));
+		if starts_with(&the_name,":")
+		{
+			the_name = after_split(&the_name,":");
+			new_var.push_str(&gen_vect_and_array(&the_name, &var_type, &v_or_a, "variable",&gen_code("",&translate_tag(&after_split(&the_name,":")))));
+		}
+		else if is_in(&the_name,":")
+		{
+			the_value = after_split(&the_name,":");
+			the_name = before_split(&the_name,":");
+//			new_var.push_str(&gen_vect_and_array(&the_name, &var_type, &v_or_a, "variable",&gen_code("",&translate_tag(&after_split(&the_name,":")))));
+			new_var.push_str(&gen_vect_and_array(&the_name, &var_type, &v_or_a, "variable",&the_value));
 		}
 		else
 		{
-			new_var.push_str(&gen_vect_and_array(&the_name, &data_type(&after_split(&after_split(&before_split(&new_kind,">"),"<"),":"),false), &after_split(&before_split(&new_kind,":"),"<"), "varaible",""));
+			new_var.push_str(&gen_vect_and_array(&the_name, &var_type, &v_or_a, "variable",""));
 		}
 		
 		no_add = true;
@@ -3844,7 +4059,7 @@ fn gen_variables(the_tabs: &str, the_kind_type: &str, the_content: &str) -> Stri
 		the_value = after_split(&new_kind,"=");
 	}
 
-	if var_type != "" && var_type != "auto"
+	if var_type != "" && var_type != "auto" && no_add == false
 	{
 		new_var.push_str("let ");
 		new_var.push_str("mut ");
@@ -3852,7 +4067,7 @@ fn gen_variables(the_tabs: &str, the_kind_type: &str, the_content: &str) -> Stri
 		new_var.push_str(": ");
 		new_var.push_str(&var_type);
 	}
-	else if var_type != "" && var_type == "auto"
+	else if var_type != "" && var_type == "auto" && no_add == false
 	{
 		new_var.push_str("let ");
 		new_var.push_str("mut ");
@@ -3866,6 +4081,7 @@ fn gen_variables(the_tabs: &str, the_kind_type: &str, the_content: &str) -> Stri
 		{
 			new_var.push_str(&the_name);
 		}
+
 	}
 
 	if make_equal == true
@@ -3881,7 +4097,6 @@ fn gen_variables(the_tabs: &str, the_kind_type: &str, the_content: &str) -> Stri
 		}
 	}
 	new_var.push_str(&variable_content);
-
 
 	unsafe
 	{

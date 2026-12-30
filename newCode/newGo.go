@@ -8,7 +8,7 @@ import (
 
 func help() {
 	var ProgName string = "newGo"
-	var Version string = "0.1.41"
+	var Version string = "0.1.43"
 
 	fmt.Println("Author: Joespider")
 	fmt.Println("Program: \""+ProgName+"\"")
@@ -80,7 +80,7 @@ func getImports(UserInput bool, check bool, write bool, read bool, random bool, 
 	var ForMath string = ""
 	var ForWebReq string = ""
 
-	if read == true || write == true || webReq != true {
+	if webReq != true && read == true || webReq != true && write == true {
 		readWrite = "\t\"io/ioutil\"\n\t\"io\"\n"
 	}
 
@@ -121,7 +121,7 @@ func getImports(UserInput bool, check bool, write bool, read bool, random bool, 
 		ForMath = "\t\"math\"\n"
 	}
 
-	if read != true || write != true || webReq == true {
+	if webReq == true && read != true || webReq == true && write != true {
 		ForWebReq = "\t\"io\"\n"
 	}
 
@@ -130,7 +130,6 @@ func getImports(UserInput bool, check bool, write bool, read bool, random bool, 
 	}
 
 	Imports = standard+readWrite+ForRandom+ForCLI+ForShell+ForUserInput+ForTime+ForString+ForConvert+ForTypes+ForMath+ForWebReq
-
 
 	if Imports == standard {
 		Imports = "import "+Imports

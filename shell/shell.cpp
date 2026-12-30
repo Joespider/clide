@@ -17,7 +17,7 @@
 //Convert std::string to String
 #define String std::string
 
-String Version = "0.1.48";
+String Version = "0.1.60";
 
 //layer 1 debugging
 bool Debug1 = false;
@@ -164,9 +164,11 @@ void Help(String Type)
 		print("");
 		print("{EXAMPLE}");
 		print("");
-		Example("if:Type(-eq)\"String\"");
-		Example("else-if:Type(-eq)\"String\"");
+		Example("if:Type==\"String\"");
+		Example("else-if:Type==\"String\"");
 		Example("else");
+		Example("if: >if: >>if: >>else >else-if: >else >>if: >>else");
+		Example("if: +->if: +->>if: +->>else +->else-if: +->else +->>if: +->>else");
 		Example("if:true (String)drink:[Pop]:one,two el >if:[IsString]:drink==true [drink]: el >>if:drink==\"coke\" >>else nl >else-if:[IsInt]:drink==false nl >else >>if: nl >>else nl");
 		Example("if:true (String)drink:[Pop]:one,two el >if:[IsString]:drink==true >>if:drink==\"coke\" >>else nl >else-if:[IsInt]:drink==false nl >else >>if: nl >>else nl");
 		Example("if:Food!=\"\" +->if:[IsDrink]:drink==true +-(Type):\"Drink\" +-el +->>if:[IsNotEmpty]:Food +-[Drink]:Food +-el +->>>if:mood!=\"happy\" +-[print]:\"I am \"+mood +-el +->>>>if:mood==\"unhappy\" +-[ChearUp]:mood +-el +-[print]:\"I am \"+mood +-el <<<<-+-[ImHappy]: <<<<-+-el <<<-+-[Refill]: <<<-+-el <<-+-[Complete]: <<-+-el <<-+-[NewLine]: <<-+-el +->else-if:[IsFood]:Food==true +-(Type):\"Food\" +-el +->>while:[IsNotEmpty]:Food o-[Eat]:Food o-el o->>if:mood!=\"happy\" +-[print]:\"I am \"+mood +-el +->>>do-while:mood==\"unhappy\" o-[ChearUp]:mood o-el o-[print]:\"I am \"+mood o-el <<<<-+-[print]:\"I am \"+mood+\" now\" <<<<-+-el +->else +-(Type):\"Not Food or Drink\" +-el");
@@ -177,14 +179,18 @@ void Help(String Type)
 		Example("(Type):\"Not Food or Drink\" el");
 		Example("(std::string)name:\"\" el (int)point:0 el (std::string)james=\"James\" el (int)help el (help):0 el");
 		Example("(auto)drink:[Pop]:\"\" el");
+		Example("(v:string)messages:\"This is it\",\"and another one\" el");
 	}
 	else if (Type == "stmt")
 	{
-		print(Type+":<type>");
-		print(Type+":method\t\tcall a method");
-		print(Type+":endline\t\tPlace the \";\" at the end of the statement");
-		print(Type+":newline\t\tPlace and empty line");
-		print(Type+":method-<name>\tcall a method and the name of the method");
+//		print(Type+":<type>");
+//		print("[name]:parameter,parameter\t\tcall a method");
+//		print("el\t\t\tPlace the \";\" at the end of the statement");
+//		print("nl\t\t\tPlace and empty line");
+//		print(Type+":method-<name>\tcall a method and the name of the method");
+
+		Example("(v:messages):\"here is another\" el");
+		Example("(v:messages[0]):\"here is another\" el");
 	}
 	else
 	{
@@ -491,6 +497,7 @@ void banner()
 
 String VectAndArray(String Name, String TheDataType, String VectorOrArray, String Action, String TheValue)
 {
+//	print("\""+Name+"\" \""+TheDataType+"\" \""+VectorOrArray+"\" \""+Action+"\" \""+TheValue+"\"");
 	String TheReturn = "";
 	if (VectorOrArray == "vector")
 	{
@@ -498,7 +505,16 @@ String VectAndArray(String Name, String TheDataType, String VectorOrArray, Strin
 		{
 			if (TheValue != "")
 			{
-				TheReturn = "std::vector<"+TheDataType+"> "+Name+" = "+TheValue;
+				if ((StartsWith(TheValue,"[")) && (IsIn(TheValue,"]")))
+				{
+					TheValue = TranslateTag(TheValue);
+					TheValue = GenCode("",TheValue);
+					TheReturn = "std::vector<"+TheDataType+"> "+Name+" = "+TheValue;
+				}
+				else
+				{
+					TheReturn = "std::vector<"+TheDataType+"> "+Name+" = {"+TheValue+"}";
+				}
 			}
 			else
 			{
@@ -509,7 +525,20 @@ String VectAndArray(String Name, String TheDataType, String VectorOrArray, Strin
 		{
 			if ((!IsIn(Name,"[")) && (!IsIn(Name,"]")))
 			{
+				TheValue = TranslateTag(TheValue);
+				TheValue = GenCode("",TheValue);
 				TheReturn = Name+".push_back("+TheValue+")";
+			}
+			else
+			{
+				if (TheValue != "")
+				{
+					TheReturn = Name+" = "+TheValue;
+				}
+				else
+				{
+					TheReturn = Name;
+				}
 			}
 		}
 	}
@@ -528,7 +557,16 @@ String VectAndArray(String Name, String TheDataType, String VectorOrArray, Strin
 			TheDataType = DataType(TheDataType,false);
 			if (TheValue != "")
 			{
-				TheReturn = TheDataType+" "+Name+"["+plc+"] = "+TheValue;
+				if ((StartsWith(TheValue,"[")) && (IsIn(TheValue,"]")))
+				{
+					TheValue = TranslateTag(TheValue);
+					TheValue = GenCode("",TheValue);
+					TheReturn = TheDataType+" "+Name+"["+plc+"] = "+TheValue;
+				}
+				else
+				{
+					TheReturn = TheDataType+" "+Name+"["+plc+"] = {"+TheValue+"}";
+				}
 			}
 			else
 			{
@@ -704,6 +742,11 @@ String CharTranslateFrom(String Message)
 	if (IsIn(Message,"||"))
 	{
 		Message = replaceAll(Message, "||","(-or)");
+	}
+
+	if (IsIn(Message,"&&"))
+	{
+		Message = replaceAll(Message, "&&","(-and)");
 	}
 
 	if (IsIn(Message,"!="))
@@ -1032,11 +1075,25 @@ String TranslateTag(String Input)
 		TheDataType = AfterSplit(TheDataType,'(');
 		Action = AfterSplit(Action,')');
 
+		if (StartsWith(TheDataType,"a:"))
+		{
+			TheDataType = AfterSplit(TheDataType,':');
+			TheDataType = TheDataType+":array";
+		}
+		else if (StartsWith(TheDataType,"v:"))
+		{
+			TheDataType = AfterSplit(TheDataType,':');
+			TheDataType = TheDataType+":vector";
+		}
+
 		//replacing data type to represent the variable
 		if (StartsWith(Action,":"))
 		{
 			Action = TheDataType+Action;
-			TheDataType = "";
+			if ((!IsIn(TheDataType,"array")) && (!IsIn(TheDataType,"vector")))
+			{
+				TheDataType = "";
+			}
 		}
 
 		if (IsIn(Action,":"))
@@ -1045,8 +1102,13 @@ String TranslateTag(String Input)
 			Action = BeforeSplit(Action,':');
 		}
 
-		if (Value != "")
+		if ((Action != "") && (Value != ""))
 		{
+			if (StartsWith(Value,"vector:") || StartsWith(Value,"array:"))
+			{
+				Value = AfterSplit(Value,':');
+			}
+
 			//fix unknown values to statements
 			if ((!StartsWith(Value,"stmt:")) && (!StartsWith(Value,"[")))
 			{
@@ -1071,16 +1133,63 @@ String TranslateTag(String Input)
 			}
 
 			//translate value, if needed
-			Value = TranslateTag(Value);
-//			Value = GenCode("",Value);
-//			TheReturn = Parent+ContentFor+Nest+"var:("+TheDataType+")"+Action+"= "+Value;
+			if ((!EndsWith(TheDataType,":vector")) && (!EndsWith(TheDataType,":array")))
+			{
+				Value = TranslateTag(Value);
+			}
 
-			TheReturn = Parent+ContentFor+"var:("+TheDataType+")"+Action+"= "+Value;
+			if (StartsWith(Value,"\""))
+			{
+				Value = "stmt:"+Value;
+			}
+
+			if ((StartsWith(Value,"vector:")) || (StartsWith(Value,"array:")))
+			{
+				TheReturn = Parent+ContentFor+"var:("+TheDataType+")"+Action+"= "+Value;
+			}
+			else if ((EndsWith(TheDataType,":vector")) || (EndsWith(TheDataType,":array")))
+			{
+				//making sure Value is not [method]:param,param
+				if ((!StartsWith(Value,"[")) && (!IsIn(Value,"]")))
+				{
+					Value = AfterSplit(Value,':');
+				}
+
+				if ((TheDataType == Action+":vector") || (TheDataType == Action+":array"))
+				{
+					TheReturn = Parent+ContentFor+"stmt:<"+TheDataType+">"+Action+":"+Value;
+				}
+				else
+				{
+					TheReturn = Parent+ContentFor+"var:<"+TheDataType+">"+Action+":"+Value;
+				}
+			}
+			else
+			{
+				TheReturn = Parent+ContentFor+"var:("+TheDataType+")"+Action+"= "+Value;
+			}
+		}
+		else if (Action == "")
+		{
+			if ((EndsWith(TheDataType,":vector")) || (EndsWith(TheDataType,":array")))
+			{
+				Action = TheDataType;
+				Action = BeforeSplit(Action,':');
+				TheReturn = Parent+ContentFor+"stmt:<"+TheDataType+">"+Action;
+			}
 		}
 		else
 		{
-//			TheReturn = Parent+ContentFor+Nest+"var:("+TheDataType+")"+Action;
-			TheReturn = Parent+ContentFor+"var:("+TheDataType+")"+Action;
+			if ((EndsWith(TheDataType,":vector")) || (EndsWith(TheDataType,":array")))
+			{
+//				TheReturn = Parent+ContentFor+"var:<"+TheDataType+">:"+Action;
+				TheReturn = Parent+ContentFor+"var:<"+TheDataType+">"+Action;
+			}
+			else
+			{
+//				TheReturn = Parent+ContentFor+Nest+"var:("+TheDataType+")"+Action;
+				TheReturn = Parent+ContentFor+"var:("+TheDataType+")"+Action;
+			}
 		}
 	}
 
@@ -2031,7 +2140,8 @@ String Method(String Tabs, String Name, String Content)
 
 			String ParseContent = "";
 			String Corrected = "";
-			if (!(StartsWith(Content, "method-")) && (IsIn(Content, " method-")))
+			if ((!(StartsWith(Content, "method-")) && (IsIn(Content, " method-"))) || ((StartsWith(Content, "method-")) && (IsIn(Content, " method-s"))))
+
 //			if (IsIn(OtherContent," method-"))
 			{
 				//layer 2 debugging
@@ -3202,26 +3312,39 @@ String Statements(String Tabs, String TheKindType, String Content)
 		String VarType = "";
 		String TheValue = "";
 
-		//grab data type
 		VarType = BeforeSplit(TheKindType,'>');
 		VarType = AfterSplit(VarType,'<');
-		VarType = AfterSplit(VarType,':');
+		VarType = BeforeSplit(VarType,':');
+
+		//layer 2 debugging
+		if (Debug2)
+		{
+			print(TagName+"[VarType]:> "+VarType);
+		}
+
 		VarType = DataType(VarType,false);
 
 		//vector or array
-		VorA = BeforeSplit(TheKindType,':');
-		VorA = AfterSplit(VorA,'<');
-
-		TheName = VorA;
+		VorA = AfterSplit(TheKindType,':');
+		VorA = BeforeSplit(VorA,'>');
 
 		//name of array
 		Name = AfterSplit(TheKindType,'>');
 
+		TheName = VorA;
+/*
+		//name of array
+		Name = BeforeSplit(TheKindType,'>');
+		Name = AfterSplit(Name,'<');
+*/
+
+//		if (StartsWith(Name,":"))
 		if (IsIn(Name,":"))
 		{
+//			Name = AfterSplit(Name,':');
 			TheValue = AfterSplit(Name,':');
 			Name = BeforeSplit(Name,':');
-			Complete = VectAndArray(Name, VarType, VorA, "statement",GenCode("",TranslateTag(TheValue)))+StatementContent;
+			Complete = VectAndArray(Name, VarType, VorA, "statement",GenCode("",TranslateTag("stmt:"+TheValue)))+StatementContent;
 		}
 		else
 		{
@@ -3303,7 +3426,6 @@ String Variables(String Tabs, String TheKindType, String Content)
 	while (Content != "")
 	{
 		//All params are removed
-
 		if (Last)
 		{
 			break;
@@ -3365,21 +3487,38 @@ String Variables(String Tabs, String TheKindType, String Content)
 		//grab data type
 		VarType = BeforeSplit(TheKindType,'>');
 		VarType = AfterSplit(VarType,'<');
-		VarType = AfterSplit(VarType,':');
+		VarType = BeforeSplit(VarType,':');
+
+		//layer 2 debugging
+		if (Debug2)
+		{
+			print(TagName+"[VarType]:> "+VarType);
+		}
+
 		VarType = DataType(VarType,false);
 
 		//vector or array
-		VorA = BeforeSplit(TheKindType,':');
-		VorA = AfterSplit(VorA,'<');
+		VorA = AfterSplit(TheKindType,':');
+		VorA = BeforeSplit(VorA,'>');
 
 		//name of array
 		Name = AfterSplit(TheKindType,'>');
 
-		if (IsIn(Name,":"))
+		if (StartsWith(Name,":"))
+		{
+/*
+			TheValue = AfterSplit(Name,':');
+			Name = BeforeSplit(Name,':');
+*/
+			Name = AfterSplit(Name,':');
+			NewVar = VectAndArray(Name, VarType, VorA, "variable",GenCode("",TranslateTag(TheValue)));
+		}
+		else if (IsIn(Name,":"))
 		{
 			TheValue = AfterSplit(Name,':');
 			Name = BeforeSplit(Name,':');
-			NewVar = VectAndArray(Name, VarType, VorA, "variable",GenCode("",TranslateTag(TheValue)));
+//			NewVar = VectAndArray(Name, VarType, VorA, "variable",GenCode("",TranslateTag(TheValue)));
+			NewVar = VectAndArray(Name, VarType, VorA, "variable",TheValue);
 		}
 		else
 		{

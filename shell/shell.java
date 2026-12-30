@@ -12,7 +12,7 @@ import java.io.IOException;
 
 //class name
 public class shell {
-	private static String Version = "0.1.34";
+	private static String Version = "0.1.45";
 
 	//layer 1 debugging
 	private static boolean Debug1 = false;
@@ -107,6 +107,7 @@ public class shell {
 			Example("(Type):\"Not Food or Drink\" el");
 			Example("(std::string)name:\"\" el (int)point:0 el (std::string)james=\"James\" el (int)help el (help):0 el");
 			Example("(auto)drink:[Pop]:\"\" el");
+			Example("(v:string)messages:\"This is it\",\"and another one\" el");
 		}
 		else if (Type.equals("stmt"))
 		{
@@ -115,6 +116,8 @@ public class shell {
 			print(Type+":endline\t\tPlace the \";\" at the end of the statement");
 			print(Type+":newline\t\tPlace and empty line");
 			print(Type+":method-<name>\tcall a method and the name of the method");
+			Example("(v:messages):\"here is another\" el");
+			Example("(v:messages[0]):\"here is another\" el");
 		}
 		else
 		{
@@ -487,6 +490,7 @@ public class shell {
 		print("Type \"help\" for more information.");
 	}
 
+	//https://www.geeksforgeeks.org/java/java-util-vector-class-java/
 	private static String VectAndArray(String Name, String TheDataType, String VectorOrArray, String Action, String TheValue)
 	{
 		StringBuilder TheReturn = new StringBuilder("");
@@ -496,29 +500,65 @@ public class shell {
 			{
 				if (!TheValue.equals(""))
 				{
-					TheReturn.append("std::vector<");
-					TheReturn.append(TheDataType);
-					TheReturn.append("> ");
-					TheReturn.append(Name);
-					TheReturn.append(" = ");
-					TheReturn.append(TheValue);
+					if ((StartsWith(TheValue,"[")) && (IsIn(TheValue,"]")))
+					{
+						TheValue = TranslateTag(TheValue);
+						TheValue = GenCode("",TheValue);
+						TheReturn.append("Vector<");
+						TheReturn.append(TheDataType);
+						TheReturn.append("> ");
+						TheReturn.append(Name);
+						TheReturn.append(" = new Vector<>(");
+						TheReturn.append(TheValue);
+						TheReturn.append(")");
+					}
+					else
+					{
+						TheReturn.append("Vector<");
+						TheReturn.append(TheDataType);
+						TheReturn.append("> ");
+						TheReturn.append(Name);
+						TheReturn.append(" = new Vector<>(");
+						TheReturn.append(TheValue);
+						TheReturn.append(")");
+					}
 				}
 				else
 				{
-					TheReturn.append("std::vector<");
+					TheReturn.append("Vector<");
 					TheReturn.append(TheDataType);
 					TheReturn.append("> ");
 					TheReturn.append(Name);
+					TheReturn.append(" = new Vector<>()");
 				}
 			}
 			else
 			{
 				if ((!IsIn(Name,"[")) && (!IsIn(Name,"]")))
 				{
+					TheValue = TranslateTag(TheValue);
+					TheValue = GenCode("",TheValue);
+
 					TheReturn.append(Name);
-					TheReturn.append(".push_back(");
+					TheReturn.append(".add(");
 					TheReturn.append(TheValue);
 					TheReturn.append(")");
+				}
+				else
+				{
+					if (!TheValue.equals(""))
+					{
+						TheValue = TranslateTag(TheValue);
+						TheValue = GenCode("",TheValue);
+
+						TheReturn.append(Name);
+						TheReturn.append(" = ");
+						TheReturn.append(TheValue);
+					}
+					else
+					{
+						TheReturn.append(Name);
+					}
 				}
 			}
 		}
@@ -537,13 +577,34 @@ public class shell {
 				TheDataType = DataType(TheDataType,false);
 				if (!TheValue.equals(""))
 				{
-					TheReturn.append(TheDataType);
-					TheReturn.append(" ");
-					TheReturn.append(Name);
-					TheReturn.append("[");
-					TheReturn.append(plc);
-					TheReturn.append("] = ");
-					TheReturn.append(TheValue);
+
+					if ((StartsWith(TheValue,"[")) && (IsIn(TheValue,"]")))
+					{
+						TheValue = TranslateTag(TheValue);
+						TheValue = GenCode("",TheValue);
+
+						TheReturn.append(TheDataType);
+						TheReturn.append(" ");
+						TheReturn.append(Name);
+						TheReturn.append("[");
+						TheReturn.append(plc);
+						TheReturn.append("] = ");
+						TheReturn.append(TheValue);
+					}
+					else
+					{
+						TheValue = TranslateTag(TheValue);
+						TheValue = GenCode("",TheValue);
+
+						TheReturn.append(TheDataType);
+						TheReturn.append(" ");
+						TheReturn.append(Name);
+						TheReturn.append("[");
+						TheReturn.append(plc);
+						TheReturn.append("] = {");
+						TheReturn.append(TheValue);
+						TheReturn.append("}");
+					}
 				}
 				else
 				{
@@ -566,6 +627,9 @@ public class shell {
 
 				if (!TheValue.equals(""))
 				{
+					TheValue = TranslateTag(TheValue);
+					TheValue = GenCode("",TheValue);
+
 					TheReturn.append(Name);
 					TheReturn.append("[");
 					TheReturn.append(plc);
@@ -767,8 +831,6 @@ public class shell {
 				}
 			}
 			Message = join(SplitMessage,"(-eq)\"");
-//			String NewMessage = join(SplitMessage,"==\"");
-//			Message = replaceAll(NewMessage, "==\"","(-eq)\"");
 		}
 		else if (IsIn(Message,"=="))
 		{
@@ -783,8 +845,16 @@ public class shell {
 				SplitMessage[lp] = CharTranslateFrom(SplitMessage[lp]);
 			}
 			Message = join(SplitMessage,"(-or)");
-//			String NewMessage = join(SplitMessage,"(-or)");
-//			Message = replaceAll(Message, "\\|\\|","(-or)");
+		}
+
+		if (IsIn(Message,"&&"))
+		{
+			String[] SplitMessage = split(Message,"&&");
+			for (int lp = 0;lp != len(SplitMessage);lp++)
+			{
+				SplitMessage[lp] = CharTranslateFrom(SplitMessage[lp]);
+			}
+			Message = join(SplitMessage,"(-and)");
 		}
 
 		if (IsIn(Message,"<="))
@@ -1218,11 +1288,25 @@ public class shell {
 			TheDataType = AfterSplit(TheDataType,"(");
 			Action = AfterSplit(Action,")");
 
+			if (StartsWith(TheDataType,"a:"))
+			{
+				TheDataType = AfterSplit(TheDataType,":");
+				TheDataType = TheDataType+":array";
+			}
+			else if (StartsWith(TheDataType,"v:"))
+			{
+				TheDataType = AfterSplit(TheDataType,":");
+				TheDataType = TheDataType+":vector";
+			}
+
 			//replacing data type to represent the variable
 			if (StartsWith(Action,":"))
 			{
 				Action = TheDataType+Action;
-				TheDataType = "" ;
+				if ((!IsIn(TheDataType,"array")) && (!IsIn(TheDataType,"vector")))
+				{
+					TheDataType = "";
+				}
 			}
 
 			if (IsIn(Action,":"))
@@ -1233,6 +1317,11 @@ public class shell {
 
 			if (!(Value.equals("")))
 			{
+				if (StartsWith(Value,"vector:") || StartsWith(Value,"array:"))
+				{
+					Value = AfterSplit(Value,":");
+				}
+
 				if ((!StartsWith(Value,"stmt:")) && (!StartsWith(Value,"[")))
 				{
 					Value = "stmt:"+Value;
@@ -1254,29 +1343,65 @@ public class shell {
 				{
 					Value = "{}-"+Nest+Value;
 				}
-				//translate value, if needed
-				Value = TranslateTag(Value);
-//				Value = GenCode("",Value);
-				TheReturn.append(Parent);
-				TheReturn.append(ContentFor);
-				TheReturn.append(Nest.toString());
-				TheReturn.append("var:(");
-				TheReturn.append(TheDataType);
-				TheReturn.append(")");
-				TheReturn.append(Action);
-				TheReturn.append("= ");
-/*
+
+				if ((!EndsWith(TheDataType,":vector")) && (!EndsWith(TheDataType,":array")))
+				{
+					//translate value, if needed
+					Value = TranslateTag(Value);
+				}
+
 				if (StartsWith(Value,"\""))
 				{
-					TheReturn.append("stmt:");
+					Value = "stmt:"+Value;
+				}
+
+				if (StartsWith(Value,"vector:") || StartsWith(Value,"array:"))
+				{
+					TheReturn.append(Parent);
+					TheReturn.append(ContentFor);
+					TheReturn.append("var:(");
+					TheReturn.append(TheDataType);
+					TheReturn.append(")");
+					TheReturn.append(Action);
+					TheReturn.append("= ");
+					TheReturn.append(Value);
+				}
+				else if (EndsWith(TheDataType,":vector") || EndsWith(TheDataType,":array"))
+				{
+					if ((!StartsWith(Value,"[")) && (!IsIn(Value,"]")))
+
+					{
+						Value = AfterSplit(Value,":");
+					}
+
+					TheReturn.append(Parent);
+					TheReturn.append(ContentFor);
+					if ((TheDataType.equals(Action+":vector")) || (TheDataType.equals(Action+":array")))
+					{
+						TheReturn.append("stmt:<");
+					}
+					else
+					{
+						TheReturn.append("var:<");
+					}
+					TheReturn.append(TheDataType);
+					TheReturn.append(">");
+					TheReturn.append(Action);
+					TheReturn.append(":");
 					TheReturn.append(Value);
 				}
 				else
 				{
+					TheReturn.append(Parent);
+					TheReturn.append(ContentFor);
+					TheReturn.append(Nest.toString());
+					TheReturn.append("var:(");
+					TheReturn.append(TheDataType);
+					TheReturn.append(")");
+					TheReturn.append(Action);
+					TheReturn.append("= ");
 					TheReturn.append(Value);
 				}
-*/
-				TheReturn.append(Value);
 
 			}
 			else
@@ -1284,9 +1409,19 @@ public class shell {
 				TheReturn.append(Parent);
 				TheReturn.append(ContentFor);
 				TheReturn.append(Nest.toString());
-				TheReturn.append("var:(");
-				TheReturn.append(TheDataType);
-				TheReturn.append(")");
+				if (EndsWith(TheDataType,":vector"))
+				{
+					TheReturn.append("var:<");
+					TheReturn.append(TheDataType);
+//					TheReturn.append(">:");
+					TheReturn.append(">");
+				}
+				else
+				{
+					TheReturn.append("var:(");
+					TheReturn.append(TheDataType);
+					TheReturn.append(")");
+				}
 				TheReturn.append(Action);
 			}
 		}
@@ -2042,7 +2177,7 @@ public class shell {
 				StringBuilder ParseContent = new StringBuilder("");
 				String Corrected = "";
 
-				if (!(StartsWith(Content.toString(), "method-")) && (IsIn(Content.toString(), " method-")))
+				if (((!(StartsWith(Content.toString(), "method-"))) && (IsIn(Content.toString(), " method-"))) || (StartsWith(Content.toString(), "method-")) && (IsIn(Content.toString(), " method-s")))
 //				if (IsIn(OtherContent.toString()," method-"))
 				{
 
@@ -3587,23 +3722,37 @@ public class shell {
 			//grab data type
 			VarType = BeforeSplit(TheKindType,">");
 			VarType = AfterSplit(VarType,"<");
-			VarType = AfterSplit(VarType,":");
+			VarType = BeforeSplit(VarType,":");
+
+			//layer 2 debugging
+			if (Debug2)
+			{
+				print(TagName+"[VarType]:> "+VarType);
+			}
+
 			VarType = DataType(VarType,false);
 
 			//vector or array
-			VorA = BeforeSplit(TheKindType,":");
-			VorA = AfterSplit(VorA,"<");
-
-			TheName = VorA;
+			VorA = AfterSplit(TheKindType,":");
+			VorA = BeforeSplit(VorA,">");
 
 			//name of array
 			Name = AfterSplit(TheKindType,">");
 
-			if (IsIn(Name,":"))
-			{
+			TheName = VorA;
+/*
+			//name of array
+			Name = BeforeSplit(TheKindType,">");
+			Name = AfterSplit(Name,"<");
+*/
+
+//        	        if (StartsWith(Name,":"))
+        	        if (IsIn(Name,":"))
+	                {
+//				Name = AfterSplit(Name,":");
 				TheValue = AfterSplit(Name,":");
 				Name = BeforeSplit(Name,":");
-				Complete.append(VectAndArray(Name, VarType, VorA, "statement",GenCode("",TranslateTag(TheValue))));
+				Complete.append(VectAndArray(Name, VarType, VorA, "statement",GenCode("",TranslateTag("stmt:"+TheValue))));
 				Complete.append(StatementContent);
 			}
 			else
@@ -3758,21 +3907,39 @@ public class shell {
 			//grab data type
 			VarType = BeforeSplit(TheKindType,">");
 			VarType = AfterSplit(VarType,"<");
-			VarType = AfterSplit(VarType,":");
+			VarType = BeforeSplit(VarType,":");
+
+			//layer 2 debugging
+			if (Debug2)
+			{
+				print(TagName+"[VarType]:> "+VarType);
+			}
+
 			VarType = DataType(VarType,false);
 
 			//vector or array
-			VorA = BeforeSplit(TheKindType,":");
-			VorA = AfterSplit(VorA,"<");
+			VorA = AfterSplit(TheKindType,":");
+			VorA = BeforeSplit(VorA,">");
 
 			//name of array
 			Name = AfterSplit(TheKindType,">");
 
-			if (IsIn(Name,":"))
+			if (StartsWith(Name,":"))
+			{
+/*
+				TheValue = AfterSplit(Name,":");
+				Name = BeforeSplit(Name,":");
+*/
+				Name = AfterSplit(Name,":");
+				NewVar.append(VectAndArray(Name, VarType, VorA, "variable",GenCode("",TranslateTag(TheValue))));
+			}
+			else if (IsIn(Name,":"))
 			{
 				TheValue = AfterSplit(Name,":");
 				Name = BeforeSplit(Name,":");
-				NewVar.append(VectAndArray(Name, VarType, VorA, "variable",GenCode("",TranslateTag(TheValue))));
+
+//				NewVar.append(VectAndArray(Name, VarType, VorA, "variable",GenCode("",TranslateTag(TheValue))));
+				NewVar.append(VectAndArray(Name, VarType, VorA, "variable",TheValue));
 			}
 			else
 			{
