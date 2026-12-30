@@ -12,7 +12,7 @@ import java.io.IOException;
 
 //class name
 public class shell {
-	private static String Version = "0.1.44";
+	private static String Version = "0.1.45";
 
 	//layer 1 debugging
 	private static boolean Debug1 = false;
@@ -536,6 +536,9 @@ public class shell {
 			{
 				if ((!IsIn(Name,"[")) && (!IsIn(Name,"]")))
 				{
+					TheValue = TranslateTag(TheValue);
+					TheValue = GenCode("",TheValue);
+
 					TheReturn.append(Name);
 					TheReturn.append(".add(");
 					TheReturn.append(TheValue);
@@ -545,6 +548,9 @@ public class shell {
 				{
 					if (!TheValue.equals(""))
 					{
+						TheValue = TranslateTag(TheValue);
+						TheValue = GenCode("",TheValue);
+
 						TheReturn.append(Name);
 						TheReturn.append(" = ");
 						TheReturn.append(TheValue);
@@ -576,6 +582,7 @@ public class shell {
 					{
 						TheValue = TranslateTag(TheValue);
 						TheValue = GenCode("",TheValue);
+
 						TheReturn.append(TheDataType);
 						TheReturn.append(" ");
 						TheReturn.append(Name);
@@ -586,6 +593,9 @@ public class shell {
 					}
 					else
 					{
+						TheValue = TranslateTag(TheValue);
+						TheValue = GenCode("",TheValue);
+
 						TheReturn.append(TheDataType);
 						TheReturn.append(" ");
 						TheReturn.append(Name);
@@ -617,6 +627,9 @@ public class shell {
 
 				if (!TheValue.equals(""))
 				{
+					TheValue = TranslateTag(TheValue);
+					TheValue = GenCode("",TheValue);
+
 					TheReturn.append(Name);
 					TheReturn.append("[");
 					TheReturn.append(plc);

@@ -17,7 +17,7 @@
 //Convert std::string to String
 #define String std::string
 
-String Version = "0.1.59";
+String Version = "0.1.60";
 
 //layer 1 debugging
 bool Debug1 = false;
@@ -525,6 +525,8 @@ String VectAndArray(String Name, String TheDataType, String VectorOrArray, Strin
 		{
 			if ((!IsIn(Name,"[")) && (!IsIn(Name,"]")))
 			{
+				TheValue = TranslateTag(TheValue);
+				TheValue = GenCode("",TheValue);
 				TheReturn = Name+".push_back("+TheValue+")";
 			}
 			else

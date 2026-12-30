@@ -239,6 +239,8 @@ def VectAndArray(Name, TheDataType, VectorOrArray, Action, TheValue):
 				TheReturn = Name+" = ["+TheValue+"]"
 		else:
 			if (not IsIn(Name,"[")) and (not IsIn(Name,"]")):
+				TheValue = TranslateTag(TheValue)
+				TheValue = GenCode("",TheValue)
 				TheReturn = Name+".append("+TheValue+")"
 			else:
 				if TheValue != "":

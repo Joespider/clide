@@ -304,6 +304,8 @@ func VectAndArray(Name string, TheDataType string, VectorOrArray string, Action 
 					TheValue = GenCode("",TheValue)
 					TheReturn = Name+" = "+"[]"+TheDataType+"{"+TheValue+"}"
 				} else {
+					TheValue = TranslateTag(TheValue)
+					TheValue = GenCode("",TheValue)
 					TheReturn = Name+" = "+"[]"+TheDataType+"{"+TheValue+"}"
 				}
 			} else {
@@ -311,9 +313,13 @@ func VectAndArray(Name string, TheDataType string, VectorOrArray string, Action 
 			}
 		} else {
 			if !IsIn(Name,"[") && !IsIn(Name,"]") {
+				TheValue = TranslateTag(TheValue)
+				TheValue = GenCode("",TheValue)
 				TheReturn = Name+" = append("+Name+","+TheValue+")"
 			} else {
 				if TheValue != "" {
+					TheValue = TranslateTag(TheValue)
+					TheValue = GenCode("",TheValue)
 					TheReturn = Name+" = "+TheValue
 				} else {
 					TheReturn = Name
