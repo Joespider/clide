@@ -37,7 +37,9 @@ cl[ide](C++):~$ ls
 program.cpp
 cl[ide](C++):~$ 
 cl[ide](C++):~$ set program
-cl[ide](C++{program.cpp}):~$ 
+cl[ide](C++{program.cpp}):~$ edit
+*opens text editor*
+
 cl[ide](C++{program.cpp}):~$ cpl
 [C++ Code Compiled]
 cl[ide](C++{program.cpp}):~$ 
@@ -52,6 +54,10 @@ cl[ide](C++):~$ Java
 cl[ide](Java):~$ 
 cl[ide](Java):~$ ls
 program.java
+cl[ide](Java):~$ set program
+cl[ide](Java):~$ edit
+*opens text editor*
+
 cl[ide](Java{program.java}):~$ cpl
 [Java Code Compiled (CLASS)]
 cl[ide](Java{program.java}):~$
@@ -63,3 +69,4 @@ Hello World!
 [program.jar] *Finished*
 
 cl[ide](Java{program.java}):~$
+cl[ide](Java{program.java}):~$ exit
